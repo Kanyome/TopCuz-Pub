@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101b24">
+<title>TULELA | Manager Dashboard</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0b1218;--surface:#111e27;--surface-2:#162630;--surface-3:#1b303b;
+  --line:rgba(220,236,231,.10);--text:#edf4f0;--muted:#9aada8;
+  --gold:#d7b46a;--gold-soft:#f0d79d;--teal:#66c8b2;
+  --green:#61c99b;--amber:#e9b85e;--red:#ee7777;
+  --shadow:0 18px 50px rgba(0,0,0,.22);--radius:18px;
+}
+*{box-sizing:border-box}
+html{background:var(--bg);scroll-behavior:smooth}
+body{margin:0;min-height:100vh;background:radial-gradient(900px 600px at 80% -10%,rgba(215,180,106,.09),transparent 65%),radial-gradient(700px 500px at 10% 40%,rgba(102,200,178,.07),transparent 65%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+.sidebar{position:sticky;top:0;height:100vh;padding:24px 16px;background:rgba(13,24,31,.88);border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:5;backdrop-filter:blur(18px)}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 10px 28px}
+.brand-mark{width:42px;height:42px;border:1px solid rgba(215,180,106,.55);border-radius:13px;display:grid;place-items:center;color:var(--gold);font-family:Georgia,serif;font-size:22px;background:linear-gradient(145deg,rgba(215,180,106,.16),rgba(215,180,106,.03))}
+.brand-name{font-weight:800;letter-spacing:.16em;font-size:15px}
+.brand-sub{font-size:10px;letter-spacing:.19em;color:var(--muted);margin-top:4px}
+.nav-label{font-size:10px;letter-spacing:.16em;color:#718780;text-transform:uppercase;padding:12px 12px 8px}
+.nav{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;color:var(--muted);text-decoration:none;font-size:13px;margin:2px 0;transition:.2s}
+.nav .ico{width:20px;text-align:center;font-size:16px}
+.nav.active{background:linear-gradient(100deg,rgba(215,180,106,.17),rgba(215,180,106,.04));color:var(--gold-soft);border:1px solid rgba(215,180,106,.17)}
+.nav.disabled{opacity:.46;cursor:not-allowed}
+.nav .soon{margin-left:auto;font-size:9px;letter-spacing:.08em;border:1px solid var(--line);border-radius:20px;padding:3px 6px}
+.sidebar-bottom{margin-top:auto;border-top:1px solid var(--line);padding:18px 8px 4px}
+.profile{display:flex;align-items:center;gap:10px}
+.avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#29443f;color:#d8eadf;font-weight:700}
+.profile strong{display:block;font-size:12px}
+.profile small{color:var(--muted);font-size:11px}
+.logout{margin-top:14px;width:100%;border:1px solid var(--line);background:transparent;color:var(--muted);padding:10px;border-radius:10px;text-align:left}
+main{min-width:0;padding:30px clamp(18px,3vw,42px) 48px;max-width:1700px;width:100%;margin:0 auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:28px}
+.eyebrow{color:var(--gold);font-size:10px;letter-spacing:.18em;text-transform:uppercase;font-weight:700}
+h1{font-size:clamp(24px,3vw,34px);letter-spacing:-.04em;margin:7px 0 5px}
+.subhead{font-size:13px;color:var(--muted)}
+.top-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.date-pill,.status-pill{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:11px;padding:10px 13px;color:var(--muted);font-size:12px;background:rgba(255,255,255,.025)}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px rgba(97,201,155,.7)}
+.btn{border:1px solid rgba(215,180,106,.35);background:linear-gradient(135deg,#d7b46a,#b48a43);color:#1a1b18;padding:10px 15px;border-radius:11px;font-weight:750;font-size:12px;box-shadow:0 6px 18px rgba(215,180,106,.12)}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn.secondary{background:rgba(255,255,255,.035);color:var(--text);border-color:var(--line);box-shadow:none}
+.grid{display:grid;gap:15px}
+.kpis{grid-template-columns:repeat(6,minmax(0,1fr));margin-bottom:16px}
+.card{background:linear-gradient(145deg,rgba(24,42,51,.96),rgba(16,29,37,.96));border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);min-width:0}
+.kpi{padding:18px 17px;position:relative;overflow:hidden}
+.kpi:after{content:"";position:absolute;width:90px;height:90px;border-radius:50%;right:-45px;top:-48px;background:rgba(215,180,106,.07)}
+.kpi-head{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:11px;gap:6px}
+.kpi-icon{color:var(--gold);font-size:16px}
+.kpi-value{font-size:clamp(19px,2vw,26px);font-weight:760;letter-spacing:-.04em;margin:13px 0 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi-foot{font-size:10px;color:var(--muted)}
+.layout-main{grid-template-columns:minmax(0,1.55fr) minmax(280px,.85fr);margin-bottom:16px}
+.panel{padding:20px}
+.panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px}
+.panel-title{font-size:13px;font-weight:750;letter-spacing:.01em}
+.panel-note{font-size:11px;color:var(--muted);margin-top:5px}
+.legend{font-size:10px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.legend:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.bars{height:205px;display:flex;align-items:stretch;gap:7px;padding:10px 0 0;border-bottom:1px solid var(--line)}
+.bar{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:8px;color:var(--muted);font-size:9px}
+.bar-track{height:165px;width:100%;display:flex;align-items:flex-end}
+.bar-fill{width:100%;min-height:2px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#e5c77f,#9e793e);transition:height .35s ease;box-shadow:0 0 14px rgba(215,180,106,.12)}
+.bar-label{white-space:nowrap}
+.mix-row{margin:15px 0}
+.mix-label{display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:8px}
+.mix-label span:last-child{color:var(--muted);font-variant-numeric:tabular-nums}
+.track{height:8px;background:rgba(255,255,255,.07);border-radius:20px;overflow:hidden}
+.fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#c39b51,#ead18f)}
+.mix-foot{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);line-height:1.7}
+.two-col{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:16px}
+.data-list{display:flex;flex-direction:column}
+.data-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:12px}
+.data-row:last-child{border-bottom:0}
+.data-row .muted{color:var(--muted);font-size:11px}
+.data-row strong{font-variant-numeric:tabular-nums;font-size:11px;text-align:right}
+.tag{display:inline-flex;align-items:center;border-radius:20px;padding:4px 8px;font-size:9px;font-weight:750;letter-spacing:.04em}
+.tag.green{color:var(--green);background:rgba(97,201,155,.12)}
+.tag.amber{color:var(--amber);background:rgba(233,184,94,.12)}
+.tag.red{color:var(--red);background:rgba(238,119,119,.12)}
+.tag.neutral{color:var(--muted);background:rgba(255,255,255,.06)}
+.notice{border:1px dashed rgba(215,180,106,.25);background:rgba(215,180,106,.045);border-radius:12px;padding:13px;color:var(--muted);font-size:11px;line-height:1.6;margin-bottom:12px}
+.notice strong{display:block;color:var(--gold-soft);font-size:12px;margin-bottom:3px}
+.feed-item{padding:12px 0;border-bottom:1px solid var(--line);font-size:11px;line-height:1.5}
+.feed-item:last-child{border-bottom:0}
+.feed-item small{display:block;color:var(--muted);margin-top:4px;font-size:10px}
+.activity-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--teal);margin-right:8px}
+.build{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.build-item{padding:14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.018)}
+.build-item strong{display:block;font-size:11px;margin-bottom:7px}
+.build-item p{font-size:10px;color:var(--muted);line-height:1.5;margin:0 0 10px}
+.error{display:none;margin-bottom:15px;padding:12px 14px;border:1px solid rgba(238,119,119,.25);background:rgba(238,119,119,.08);color:#ffc0c0;border-radius:12px;font-size:12px;overflow-wrap:anywhere}
+.loading{color:var(--muted);font-size:11px;padding:12px 0}
+.footer{color:#718780;font-size:10px;text-align:center;padding:24px 0 0}
+.menu-toggle{display:none}
+@media(max-width:1200px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){.app{grid-template-columns:1fr}.sidebar{position:relative;height:auto;padding:12px 16px;border-right:0;border-bottom:1px solid var(--line)}.brand{padding:3px 5px 12px}.nav-label,.sidebar-bottom{display:none}.nav-wrap{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}.nav{white-space:nowrap;padding:9px 11px}.nav .soon{display:none}main{padding-top:22px}.layout-main{grid-template-columns:1fr}}
+@media(max-width:620px){main{padding:20px 13px 32px}.topbar{align-items:flex-start;flex-direction:column;margin-bottom:20px}.top-actions{width:100%}.date-pill{flex:1}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kpi{padding:14px}.kpi-value{font-size:20px}.two-col{grid-template-columns:1fr}.build{grid-template-columns:1fr}.panel{padding:16px}.bars{gap:4px}.bar-label{font-size:8px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">T</div>
+      <div><div class="brand-name">TULELA</div><div class="brand-sub">RESTAURANT MANAGEMENT</div></div>
+    </div>
+    <div class="nav-label">Workspace</div>
+    <nav class="nav-wrap" aria-label="Main navigation">
+      <a class="nav active" href="#" aria-current="page"><span class="ico">▦</span>Overview</a>
+      <a class="nav disabled" aria-disabled="true" title="Orders module not connected"><span class="ico">▤</span>Orders <span class="soon">PLANNED</span></a>
+      <a class="nav disabled" aria-disabled="true" title="Tables module not connected"><span class="ico">▦</span>Tables <span class="soon">PLANNED</span></a>
+      <a class="nav disabled" aria-disabled="true" title="Inventory module not connected"><span class="ico">▧</span>Inventory <span class="soon">PLANNED</span></a>
+      <a class="nav disabled" aria-disabled="true" title="Staff module not connected"><span class="ico">♙</span>Staff <span class="soon">PLANNED</span></a>
+      <a class="nav disabled" aria-disabled="true" title="Finance module not connected"><span class="ico">◇</span>Finance <span class="soon">PLANNED</span></a>
+      <a class="nav disabled" aria-disabled="true" title="Suppliers module not connected"><span class="ico">⇄</span>Suppliers <span class="soon">PLANNED</span></a>
+      <a class="nav disabled" aria-disabled="true" title="Approvals module not connected"><span class="ico">✓</span>Approvals <span class="soon">PLANNED</span></a>
+      <a class="nav disabled" aria-disabled="true" title="Reports module not connected"><span class="ico">▥</span>Reports <span class="soon">PLANNED</span></a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="profile"><div class="avatar" id="avatar">M</div><div><strong id="managerName">Manager</strong><small>Manager account</small></div></div>
+      <button class="logout" onclick="logout()">↪ &nbsp; Sign out</button>
+    </div>
+  </aside>
+  <main>
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">Management overview</div>
+        <h1 id="welcome">Good day</h1>
+        <div class="subhead" id="todayLabel">Your restaurant performance at a glance.</div>
+      </div>
+      <div class="top-actions">
+        <div class="date-pill">◷ <span id="dateLabel">Today</span></div>
+        <div class="status-pill"><span class="status-dot"></span><span id="stamp">Connecting…</span></div>
+        <button class="btn" id="refreshBtn" onclick="load(true)">↻ &nbsp; Refresh data</button>
+      </div>
+    </header>
+    <div class="error" id="err2" role="alert"></div>
+    <section class="grid kpis" id="kpis" aria-label="Key performance indicators">
+      <div class="card kpi"><div class="kpi-head">Today's sales</div><div class="kpi-value">Loading…</div></div>
+      <div class="card kpi"><div class="kpi-head">Orders today</div><div class="kpi-value">—</div></div>
+      <div class="card kpi"><div class="kpi-head">Average order</div><div class="kpi-value">—</div></div>
+      <div class="card kpi"><div class="kpi-head">Cash in drawer</div><div class="kpi-value">—</div></div>
+      <div class="card kpi"><div class="kpi-head">Cash-up status</div><div class="kpi-value">—</div></div>
+      <div class="card kpi"><div class="kpi-head">Overdue credit</div><div class="kpi-value">—</div></div>
+    </section>
+    <section class="grid layout-main">
+      <article class="card panel">
+        <div class="panel-head"><div><div class="panel-title">Sales by hour</div><div class="panel-note">Today's recorded sales · local time</div></div><div class="legend">Sales value</div></div>
+        <div class="bars" id="hours" aria-label="Hourly sales chart"><div class="loading">Waiting for sales data…</div></div>
+      </article>
+      <article class="card panel">
+        <div class="panel-head"><div><div class="panel-title">Payment mix</div><div class="panel-note">How customers paid today</div></div></div>
+        <div id="mix"><div class="loading">Loading payment breakdown…</div></div>
+      </article>
+    </section>
+    <section class="grid two-col">
+      <article class="card panel">
+        <div class="panel-head"><div><div class="panel-title">Best-selling items</div><div class="panel-note">Ranked by sales value today</div></div><span class="tag neutral">TOP 5</span></div>
+        <div class="data-list" id="best"><div class="loading">Loading products…</div></div>
+      </article>
+      <article class="card panel">
+        <div class="panel-head"><div><div class="panel-title">Stock watch</div><div class="panel-note">Inventory visibility</div></div><span class="tag amber">SETUP NEEDED</span></div>
+        <div class="notice"><strong>Inventory data is not connected yet</strong>Stock alerts will appear here when verified stock-count records and reorder levels are connected.</div>
+        <div class="data-list">
+          <div class="data-row"><span>Beer & alcoholic drinks</span><span class="tag neutral">No stock data</span></div>
+          <div class="data-row"><span>Soft drinks & water</span><span class="tag neutral">No stock data</span></div>
+          <div class="data-row"><span>Food ingredients</span><span class="tag neutral">No stock data</span></div>
+        </div>
+      </article>
+    </section>
+    <section class="grid two-col">
+      <article class="card panel">
+        <div class="panel-head"><div><div class="panel-title">Restaurant operations</div><div class="panel-note">Operational modules and readiness</div></div></div>
+        <div class="data-list">
+          <div class="data-row"><span>Table management</span><span class="tag neutral">Not connected</span></div>
+          <div class="data-row"><span>Kitchen order queue</span><span class="tag neutral">Not connected</span></div>
+          <div class="data-row"><span>Staff attendance</span><span class="tag neutral">Not connected</span></div>
+          <div class="data-row"><span>Profit & expenses</span><span class="tag neutral">Cost records needed</span></div>
+        </div>
+      </article>
+      <article class="card panel">
+        <div class="panel-head"><div><div class="panel-title">Recent activity</div><div class="panel-note">Latest recorded actions today</div></div><span class="tag green">LIVE FEED</span></div>
+        <div id="feed"><div class="loading">Loading activity…</div></div>
+      </article>
+    </section>
+    <section class="card panel">
+      <div class="panel-head"><div><div class="panel-title">Platform readiness</div><div class="panel-note">Current dashboard coverage — not a live deployment health check</div></div></div>
+      <div class="build">
+        <div class="build-item"><strong>Sales & payments</strong><p>Connected to the existing sales, EFT and cash-up records.</p><span class="tag green">DATA INTEGRATION PRESENT</span></div>
+        <div class="build-item"><strong>Inventory & purchasing</strong><p>Requires stock, product and supplier records before alerts can be trusted.</p><span class="tag amber">BACKEND WORK NEEDED</span></div>
+        <div class="build-item"><strong>Tables, kitchen & staff</strong><p>Requires operational modules and their database workflows.</p><span class="tag neutral">NOT CONNECTED</span></div>
+      </div>
+    </section>
+    <div class="footer">TULELA Management · Financial values shown in Namibian dollars (N$)</div>
+  </main>
+</div>
+<script>
+"use strict";
+const SB_URL = "https://jqugqtayhxphjdyariyu.supabase.co";
+const SB_KEY = "sb_publishable_myZHpiFQXOTu5WtEqx431g_LwP92IJg";
+const OPENING_FLOAT = 500, CREDIT_DAYS = 15;
+const H = {apikey: SB_KEY, Authorization: "Bearer " + SB_KEY};
+const $ = id => document.getElementById(id);
+const money = n => "N$" + Number(n || 0).toLocaleString("en-NA",{minimumFractionDigits:2,maximumFractionDigits:2});
+const sum = (a, f) => a.reduce((t, x) => t + Number(f(x) || 0), 0);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hhmm = d => d.toLocaleTimeString("en-NA",{hour:"2-digit",minute:"2-digit"});
+let timer = null, loading = false;
+
+async function get(path){
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
+  try{
+    const r = await fetch(`${SB_URL}/rest/v1/${path}`,{headers:H,signal:controller.signal});
+    if(!r.ok) throw new Error(`Supabase request failed (${r.status}): ${await r.text()}`);
+    return await r.json();
+  } finally { clearTimeout(timeout); }
+}
+function readSession(){
+  try{return JSON.parse(sessionStorage.getItem("tulela_user") || "null");}
+  catch{return null;}
+}
+const SESSION = readSession();
+function logout(){
+  sessionStorage.removeItem("tulela_user");
+  window.location.replace("./login.html");
+}
+function showError(message){
+  $("err2").style.display = "block";
+  $("err2").textContent = message;
+}
+function clearError(){
+  $("err2").style.display = "none";
+  $("err2").textContent = "";
+}
+function describe(a){
+  const d = a.detail || {};
+  switch(a.action){
+    case "sale": return `Sale #${esc(d.sale_no)} · ${money(d.total)} (${esc(d.method)})`;
+    case "eft": return `EFT ${esc(d.ref)} · ${money(d.amount)} · ${Number(d.receipts?.length || 0)} receipt(s)`;
+    case "cash_drop": return `Cash drop ${money(d.amount)} approved by ${esc(d.approver)}`;
+    case "cash_up": return `Cash-up submitted · ${esc(d.status)}`;
+    case "credit_payment": return `Credit payment ${money(d.amount)} from ${esc(d.customer)}`;
+    default: return esc(a.action || "Activity");
+  }
+}
+function renderKpis(rows){
+  $("kpis").innerHTML = rows.map(([label,value,foot,icon]) =>
+    `<article class="card kpi"><div class="kpi-head"><span>${label}</span><span class="kpi-icon">${icon}</span></div><div class="kpi-value">${value}</div><div class="kpi-foot">${foot}</div></article>`
+  ).join("");
+}
+async function load(manual=false){
+  if(loading) return;
+  loading = true;
+  const btn = $("refreshBtn");
+  btn.disabled = true;
+  btn.textContent = "↻  Updating…";
+  clearError();
+  const start = new Date(); start.setHours(0,0,0,0);
+  const since = encodeURIComponent(start.toISOString());
+  try{
+    const [sales,eft,drops,cups,credit,audit] = await Promise.all([
+      get(`pos_sales?created_at=gte.${since}&order=created_at.desc`),
+      get(`pos_eft?created_at=gte.${since}`),
+      get(`pos_cash_drops?created_at=gte.${since}`),
+      get(`pos_cash_ups?created_at=gte.${since}&order=created_at.desc&limit=1`),
+      get("pos_credit"),
+      get(`pos_audit?created_at=gte.${since}&order=created_at.desc&limit=20`)
+    ]);
+    const byM = m => sum(sales.filter(s => s.method === m),s => s.total);
+    const cash = byM("Cash"), eftT = byM("EFT/Card"), credT = byM("Credit");
+    const total = sum(sales,s => s.total), dropsT = sum(drops,d => d.amount);
+    const expected = OPENING_FLOAT + cash - dropsT;
+    const withRc = eft.filter(r => (r.receipts || []).length > 0).length;
+    const overdue = credit.filter(c => Number(c.balance)>0 &&
+      (c.late || (Date.now()-new Date(c.created_at).getTime())/86400000>CREDIT_DAYS)).length;
+    const cu = cups[0], avg = sales.length ? total/sales.length : 0;
+    renderKpis([
+      ["Today's sales",money(total),`${sales.length} recorded order(s)`,"N$"],
+      ["Orders today",sales.length,"Sales recorded today","▤"],
+      ["Average order",money(avg),"Sales ÷ order count","↗"],
+      ["Expected cash drawer",money(expected),"Opening float + cash − drops","▣"],
+      ["Cash-up status",cu?esc(cu.status):"Not submitted",cu?`Variance ${money(cu.variance)}`:"No cash-up recorded today", "✓"],
+      ["Overdue credit",overdue,overdue?"Accounts need attention":"No overdue accounts detected","!"]
+    ]);
+    const hours={}; sales.forEach(s=>{const h=new Date(s.created_at).getHours();hours[h]=(hours[h]||0)+Number(s.total||0);});
+    const range=[];for(let h=8;h<=23;h++)range.push(h);
+    const maxH=Math.max(1,...range.map(h=>hours[h]||0));
+    $("hours").innerHTML=range.map(h=>{
+      const v=hours[h]||0, height=v?Math.max(3,Math.round(v/maxH*100)):1;
+      return `<div class="bar" title="${h}:00 · ${money(v)}"><div class="bar-track"><div class="bar-fill" style="height:${height}%"></div></div><span class="bar-label">${h}</span></div>`;
+    }).join("");
+    const mixRows=[["Cash",cash],["EFT / Card",eftT],["Credit",credT]];
+    $("mix").innerHTML=mixRows.map(([label,value])=>{
+      const pct=total?Math.round(value/total*100):0;
+      return `<div class="mix-row"><div class="mix-label"><span>${label}</span><span>${money(value)} · ${pct}%</span></div><div class="track"><div class="fill" style="width:${pct}%"></div></div></div>`;
+    }).join("")+`<div class="mix-foot">Cash drops: ${money(dropsT)}<br>EFT records with receipt proof: ${eft.length?Math.round(withRc/eft.length*100):100}%</div>`;
+    const agg={};
+    sales.forEach(s=>(s.items||[]).forEach(line=>{
+      const name=String(line.n||"Unnamed item");
+      agg[name]=agg[name]||{q:0,revenue:0};
+      agg[name].q+=Number(line.q||0);
+      agg[name].revenue+=Number(line.p||0)*Number(line.q||0);
+    }));
+    const top=Object.entries(agg).sort((a,b)=>b[1].revenue-a[1].revenue).slice(0,5);
+    $("best").innerHTML=top.length?top.map(([name,v],i)=>
+      `<div class="data-row"><span><span class="muted">0${i+1}</span> &nbsp;${esc(name)}<div class="muted">${v.q} unit(s) sold</div></span><strong>${money(v.revenue)}</strong></div>`
+    ).join(""):`<div class="loading">No sales recorded today.</div>`;
+    $("feed").innerHTML=audit.length?audit.map(a=>
+      `<div class="feed-item"><span class="activity-dot"></span>${describe(a)}<small>${esc(a.detail&&a.detail.by||"System")} · ${hhmm(new Date(a.created_at))}</small></div>`
+    ).join(""):`<div class="loading">No activity recorded today.</div>`;
+    $("stamp").textContent=`Updated ${hhmm(new Date())}`;
+    if(manual) $("stamp").textContent+= " · refreshed";
+  }catch(e){
+    showError("Dashboard data could not be fully loaded. Check the connection and Supabase permissions, then refresh. Details: "+e.message);
+    $("stamp").textContent="Connection issue";
+  }finally{
+    loading=false;
+    btn.disabled=false;
+    btn.textContent="↻  Refresh data";
+  }
+}
+function init(){
+  if(!SESSION || SESSION.role!=="manager"){
+    window.location.replace("./login.html");
+    return;
+  }
+  const name=SESSION.name||SESSION.full_name||SESSION.email||"Manager";
+  $("managerName").textContent=name;
+  $("avatar").textContent=(String(name).trim()[0]||"M").toUpperCase();
+  $("welcome").textContent=`Welcome back, ${String(name).split(/[ @]/)[0]}`;
+  $("dateLabel").textContent=new Intl.DateTimeFormat("en-NA",{weekday:"short",day:"numeric",month:"short",year:"numeric"}).format(new Date());
+  $("todayLabel").textContent="Here is your restaurant performance for today.";
+  load();
+  timer=setInterval(()=>load(false),30000);
+}
+window.addEventListener("beforeunload",()=>{if(timer)clearInterval(timer);});
+init();
+</script>
+</body>
+</html>
