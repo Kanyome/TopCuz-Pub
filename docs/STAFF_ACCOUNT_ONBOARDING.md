@@ -14,7 +14,7 @@
 
 The live project currently has no Auth users, staff profiles, or staff roles. The first owner therefore cannot be invited by the application yet.
 
-1. In the Supabase Dashboard for project `patemxbffkquryeehpfx`, open **Authentication → Users** and create the owner's account manually. Use the owner's real email address and a unique temporary password. Confirm the account/email as appropriate in the dashboard.
+1. In the Supabase Dashboard for project `patemxbffkquryeehpfx`, open **Authentication → Users** and create the owner's account manually. Use the owner's real email address and a strong unique password known only to the owner. Mark the email as confirmed in the dashboard if the account is being created as the initial administrator.
 2. Copy the new Auth user's UUID.
 3. In **SQL Editor**, run the following after replacing the two placeholders with the Auth user's UUID and the owner's display name:
 
