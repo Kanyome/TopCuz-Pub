@@ -89,12 +89,12 @@ for page in PAGES:
 
 browser_files = [ROOT / "auth.js"] + [ROOT / page for page in PAGES]
 dashboard_source = (ROOT / "dashboard.html").read_text(encoding="utf-8")
-email_regex = r"/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/"
+email_regex = r"/^[^\s@]+@[^\s@]+\.[^\s@]+$/"
 if email_regex not in dashboard_source:
     fail("staff invitation email validation must use the whitespace-aware email regex")
-if not re.fullmatch(r"^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$", "staff@example.com"):
+if not re.fullmatch(r"^[^\s@]+@[^\s@]+\.[^\s@]+$", "staff@example.com"):
     fail("staff invitation email validation regression test failed")
-secret_patterns = (r"sb_secret_", r"SUPABASE_SERVICE_ROLE_KEY", r"service_role[ \\t]*[:=]")
+secret_patterns = (r"sb_secret_", r"SUPABASE_SERVICE_ROLE_KEY", r"service_role[ \t]*[:=]")
 for path in browser_files:
     source = path.read_text(encoding="utf-8")
     for pattern in secret_patterns:
