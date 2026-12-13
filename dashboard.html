@@ -120,7 +120,7 @@ $("cashierSelect").innerHTML='<option value="">Select cashier</option>'+profiles
 async function inviteStaff(){
  const name=$("inviteName").value.trim(),email=$("inviteEmail").value.trim(),role=$("inviteRole").value,button=$("inviteStaffButton");
  if(!name||!email)return msg("Enter the staff member's name and email address.");
- if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))return msg("Enter a valid email address.");
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return msg("Enter a valid email address.");
  button.disabled=true;button.textContent="Sending invitation…";
  try{
   const {data,error}=await topcuzClient.functions.invoke("staff-invite",{body:{display_name:name,email,role}});

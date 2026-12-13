@@ -1,0 +1,30 @@
+name: Static application validation
+
+on:
+  push:
+    branches:
+      - main
+      - development
+      - "audit/**"
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate static app and Wrangler configuration
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run static validation
+        run: python scripts/validate_static.py

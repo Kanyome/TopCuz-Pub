@@ -34,19 +34,21 @@ This repository is configured as an **assets-only Cloudflare Worker**. The Wrang
 - Static asset directory: repository root (`.`)
 - Wrangler config: `wrangler.jsonc`
 - Asset exclusions: `.assetsignore` keeps README/docs, Supabase migrations/functions, and repository/configuration files out of the public asset bundle.
-- Build command: leave empty (there is no build step).
-- Deploy command: `npx wrangler deploy`
-- Local preview (only when intentionally testing locally): `npx wrangler dev`
+- Build command: leave empty (there is no frontend build step).
+- Cloudflare Preview Build command: `npx wrangler preview`. The `previews: {}` block in `wrangler.jsonc` is required for this command.
+- Production deployment command: `npx wrangler deploy`.
+- Local development/preview: `npx wrangler dev`.
 
-**Do not use `npx wrangler preview` as the deploy command.** It is not the production deployment command and was the cause of the missing `previews` configuration error.
+**Do not use `npx wrangler preview` as the production deployment command.** It is only for the configured Cloudflare preview-build flow. Production remains a separate deployment using `npx wrangler deploy`.
 
-Cloudflare dashboard settings should target the `main` branch for production and `development` for preview/testing where the Cloudflare project supports branch-specific deployments. Do not merge `development` into `main` or deploy/promote a production version until the owner approves the tested release. The configuration commit alone does not deploy or change the live Worker.
+Keep production on `main`; validate changes on a separate branch/preview first. Do not merge to `main`, deploy, or promote a production version until the owner approves the tested release. A GitHub commit alone does not deploy or change the live Worker.
 
 ## Release gates still open
 - Complete a clean-room migration export: the original baseline security/schema migration source files are not yet mirrored in this repository.
 - Configure and verify invite-only staff onboarding, Auth redirect URLs, SMTP, and password recovery before staff activation. Keep public self-sign-up disabled.
 - Run authenticated cashier and manager acceptance tests; there are currently no staff auth accounts in this project.
 - Confirm opening stock quantities before enabling stock tracking on any live menu item.
+- Review cash-up treatment of credit repayments. The current credit repayment screen does not record a payment method, while the cash-up calculation currently counts cash sales and drops only. Do not rely on cash-up reconciliation until the owner confirms the repayment method and the accounting logic is updated.
 - Agree and implement audited void/refund, purchase receiving, supplier and expense workflows before relying on those functions for accounting.
 - EFT/Card currently records a payment reference and private receipt; it is not a connected bank/card gateway. Wallet or gateway activation requires the provider's merchant integration and credentials.
 - Verify the Cloudflare development preview and final domain/auth redirect settings before production.
