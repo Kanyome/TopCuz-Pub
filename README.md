@@ -4,7 +4,7 @@ Static site. No build step. Data is stored in Supabase.
 
 ## Files
 - `index.html`: splash screen (home page)
-- `login.html`: staff sign-in (Martha = cashier, Simeon = manager)
+- `login.html`: staff sign-in (Erestine = cashier, Simeon = manager)
 - `pos.html`: cashier POS (after cashier sign-in)
 - `dashboard.html`: manager dashboard (manager sign-in only)
 
@@ -26,7 +26,7 @@ Every later change: edit the file on GitHub and commit. Cloudflare redeploys aut
 
 ## 3. Test
 1. Open the Cloudflare address. The splash appears, then the login page.
-2. Sign in as Martha → she should reach the POS.
+2. Sign in as Erestine → she should reach the POS.
 3. Sign out, then sign in as Simeon → he should reach the dashboard.
 4. Make one sale and check it appears in the Supabase Table Editor (`pos_sales`).
 
