@@ -1,0 +1,4 @@
+project_id = "patemxbffkquryeehpfx"
+
+[functions.staff-invite]
+verify_jwt = true

@@ -15,7 +15,9 @@ Project: `https://patemxbffkquryeehpfx.supabase.co`
 The browser uses the project's publishable key only. Never put a Supabase service-role or secret key in frontend code. RLS and database RPCs enforce access and transaction rules; client-side role checks are only for navigation and display.
 
 ## Staff onboarding
-Do not enable public sign-up. Once the system has passed acceptance testing, each staff member is invited once through the approved onboarding process and sets their password from the emailed link. Password recovery uses the same email address. Staff cannot create their own profiles or assign/elevate their own roles.
+Do not enable public sign-up. Once the system has passed acceptance testing, each staff member is invited once through the manager dashboard and sets their password from the emailed link. Password recovery uses the same email address. Staff cannot create their own profiles or assign/elevate their own roles.
+
+The manager dashboard invokes the `staff-invite` Supabase Edge Function. Its source is in `supabase/functions/staff-invite/index.ts`; deploy/configuration instructions and acceptance checks are in [docs/staff-onboarding.md](docs/staff-onboarding.md). The function requires JWT verification, checks the caller's active database role server-side, applies the manager/owner role restrictions, creates the Auth user and staff rows, and records an audit event. The service-role/secret key remains server-side only.
 
 ## Operational controls
 - Inventory tracking is opt-in per menu item. Managers set opening quantity and low-stock threshold; completed sales deduct tracked stock in the same database transaction. Insufficient stock blocks the sale. Existing menu items remain untracked until opening counts are entered.
@@ -45,7 +47,7 @@ Keep production on `main`; validate changes on a separate branch/preview first. 
 
 ## Release gates still open
 - Complete a clean-room migration export: the original baseline security/schema migration source files are not yet mirrored in this repository.
-- Configure and verify invite-only staff onboarding, Auth redirect URLs, SMTP, and password recovery before staff activation. Keep public self-sign-up disabled.
+- Deploy and verify the invite-only staff onboarding Edge Function, Auth redirect URLs, SMTP, and password recovery before staff activation. Keep public self-sign-up disabled.
 - Run authenticated cashier and manager acceptance tests; there are currently no staff auth accounts in this project.
 - Confirm opening stock quantities before enabling stock tracking on any live menu item.
 - Review cash-up treatment of credit repayments. The current credit repayment screen does not record a payment method, while the cash-up calculation currently counts cash sales and drops only. Do not rely on cash-up reconciliation until the owner confirms the repayment method and the accounting logic is updated.
