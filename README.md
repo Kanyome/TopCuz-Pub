@@ -34,6 +34,16 @@ The live project currently contains a migration history. The most recent operati
 4. Framework preset: None. Build command: leave empty. Build output directory: `/`.
 5. Do not merge `development` into `main` or promote a preview until the owner approves the tested release.
 
+
+## Release gates still open
+- Complete a clean-room migration export: the original baseline schema/security migration source files are not yet mirrored in this repository.
+- Build and verify invite-only, one-time staff registration. Keep public self-sign-up disabled until owner approval.
+- Run authenticated cashier and manager acceptance tests; there are currently no staff auth accounts in this project.
+- Confirm opening stock quantities before enabling stock tracking on any live menu item.
+- Agree and implement audited void/refund, purchase receiving, supplier and expense workflows before relying on those functions for accounting.
+- EFT/Card currently records a payment reference and private receipt; it is not a connected bank/card gateway. Wallet or gateway activation requires the provider's merchant integration and credentials.
+- Configure a Cloudflare Pages development preview and test the final domain/auth redirect settings before production.
+
 ## Acceptance checks before launch
 - Sign in as cashier and confirm access is limited to POS.
 - Sign in as manager/owner and confirm access to management dashboard.
