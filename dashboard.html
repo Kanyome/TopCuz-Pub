@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101b24">
-<title>TULELA | Manager Dashboard</title>
+<title>TOPCUZ PUB | Manager Dashboard</title>
 <style>
 :root{
   color-scheme:dark;
@@ -110,8 +110,8 @@ h1{font-size:clamp(24px,3vw,34px);letter-spacing:-.04em;margin:7px 0 5px}
 <div class="app" id="app">
   <aside class="sidebar">
     <div class="brand">
-      <div class="brand-mark">T</div>
-      <div><div class="brand-name">TULELA</div><div class="brand-sub">RESTAURANT MANAGEMENT</div></div>
+      <div class="brand-mark">TC</div>
+      <div><div class="brand-name">TOPCUZ PUB</div><div class="brand-sub">PUB MANAGEMENT</div></div>
     </div>
     <div class="nav-label">Workspace</div>
     <nav class="nav-wrap" aria-label="Main navigation">
@@ -200,7 +200,7 @@ h1{font-size:clamp(24px,3vw,34px);letter-spacing:-.04em;margin:7px 0 5px}
         <div class="build-item"><strong>Tables, kitchen & staff</strong><p>Requires operational modules and their database workflows.</p><span class="tag neutral">NOT CONNECTED</span></div>
       </div>
     </section>
-    <div class="footer">TULELA Management · Financial values shown in Namibian dollars (N$)</div>
+    <div class="footer">TOPCUZ PUB Management · Financial values shown in Namibian dollars (N$)</div>
   </main>
 </div>
 <script>
@@ -226,12 +226,12 @@ async function get(path){
   } finally { clearTimeout(timeout); }
 }
 function readSession(){
-  try{return JSON.parse(sessionStorage.getItem("tulela_user") || "null");}
+  try{return JSON.parse(sessionStorage.getItem("topcuz_user") || "null");}
   catch{return null;}
 }
 const SESSION = readSession();
 function logout(){
-  sessionStorage.removeItem("tulela_user");
+  sessionStorage.removeItem("topcuz_user");
   window.location.replace("./login.html");
 }
 function showError(message){

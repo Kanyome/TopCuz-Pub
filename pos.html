@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tulela Restaurant & Bar POS</title>
+<title>TopCuz Pub POS</title>
 <meta name="claude:search" content="Point of sale app for a restaurant and bar with a picture menu, order cart, open tabs, cash and card payment, receipts and a daily sales summary.">
 <style>
 :root{--bg:#f4f1ec;--card:#fff;--ink:#1d1d1f;--mut:#6b6b70;--acc:#c2410c;--line:#e4dfd6}
@@ -55,7 +55,7 @@ td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
 <div id="dbBar" style="display:none;background:#c00;color:#fff;padding:8px 12px;font-size:14px"></div>
 
 <header>
-  <h1>🍽️ Tulela Restaurant & Bar POS</h1>
+  <h1>🍺 TopCuz Pub POS</h1>
   <span id="clock" style="color:var(--mut);font-size:13px"></span>
   <button onclick="logout()">Sign out</button>
   <button onclick="showCashUp()">💵 Cash-up</button>
@@ -599,11 +599,11 @@ function showSummary(){
 
 function tick(){ $("clock").textContent = new Date().toLocaleString([], {weekday:'short', hour:'2-digit', minute:'2-digit'}); }
 renderCats(); renderMenu(); renderCart(); tick(); setInterval(tick, 30000);
-function readSession(){ try { return JSON.parse(sessionStorage.getItem("tulela_user") || "null"); } catch (e) { return null; } }
+function readSession(){ try { return JSON.parse(sessionStorage.getItem("topcuz_user") || "null"); } catch (e) { return null; } }
 const SESSION = readSession();
 if (!SESSION) { window.location.href = "./login.html"; }
 else { CASHIER = SESSION.name; ROLE = SESSION.role; loadToday(); }
-function logout(){ sessionStorage.removeItem("tulela_user"); window.location.href = "./login.html"; }
+function logout(){ sessionStorage.removeItem("topcuz_user"); window.location.href = "./login.html"; }
 </script>
 </body>
 </html>
