@@ -1,0 +1,9 @@
+create index if not exists pos_audit_actor_id_idx on public.pos_audit(actor_id);
+create index if not exists pos_cash_drops_created_by_idx on public.pos_cash_drops(created_by);
+create index if not exists pos_cash_ups_created_by_idx on public.pos_cash_ups(created_by);
+create index if not exists pos_credit_created_by_idx on public.pos_credit(created_by);
+create index if not exists pos_credit_payments_created_by_idx on public.pos_credit_payments(created_by);
+create index if not exists pos_eft_created_by_idx on public.pos_eft(created_by);
+create index if not exists pos_sales_created_by_idx on public.pos_sales(created_by);
+create index if not exists staff_roles_assigned_by_idx on public.staff_roles(assigned_by);
+create index if not exists pos_purchases_supplier_id_idx on public.pos_purchases(supplier_id);
