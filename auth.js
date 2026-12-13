@@ -27,7 +27,7 @@ async function topcuzRequireStaff(allowedRoles) {
     const staff = await topcuzGetStaff();
     if (allowedRoles && !allowedRoles.some(role => staff.roles.includes(role))) {
       location.replace("./pos.html");
-      throw new Error("You do not have permission to open this page.");
+      return null;
     }
     return staff;
   } catch (error) {
