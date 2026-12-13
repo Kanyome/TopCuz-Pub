@@ -3,10 +3,14 @@
 ## Account model
 
 - Public staff self-registration stays disabled.
-- Staff accounts are created only by an authenticated, active manager or owner through the `staff-invite` Edge Function.
-- Managers may invite cashiers only.
-- Owners may invite cashiers and managers. Owner role assignment is deliberately not offered through invitations.
-- The invitee receives a one-time email link, chooses a password on `set-password.html`, and is then routed to the POS or management dashboard based on the database-assigned role.
+- Only management creates staff profiles and assigns their roles.
+- The staff member does not fill in a registration form or choose their own role.
+- An authenticated, active manager or owner sends a one-time invitation to the staff member's email address.
+- Managers may invite cashiers only. Owners may invite cashiers and managers. Owner role assignment is deliberately separate.
+- The invitee opens the secure email link and chooses their own password on `set-password.html`.
+- If a staff member forgets their password, they enter their registered staff email on `login.html` and request a password-reset link. The reset link returns to `set-password.html`, where they choose a new password.
+- The reset response is intentionally generic so the login page does not disclose whether an email address has an account.
+- The email address is used for sign-in and password recovery; it does not create a profile or grant a role.
 - Staff profile and role records are created server-side using the Supabase service role. The browser never receives the service-role key.
 - Every successful invitation is written to `public.pos_audit`.
 
@@ -30,12 +34,12 @@ values ('<AUTH_USER_UUID>'::uuid, 'owner', null);
 commit;
 ```
 
-4. The owner signs in at `/login.html` using that email and temporary password, then changes it to a strong private password through the account/password settings flow. Do not share the temporary password with anyone else.
+4. The owner signs in at `/login.html` using that email and temporary password. The owner can use the forgot-password link to set a private password.
 5. Verify the owner can open the management dashboard and see the Staff & roles section.
 
 This manual bootstrap is intentionally separate from public web registration. Do not add a public "first user becomes owner" endpoint.
 
-## Supabase Auth configuration required before invitations
+## Supabase Auth configuration required before invitations and resets
 
 In Supabase Dashboard → **Authentication → URL Configuration**:
 
@@ -45,7 +49,8 @@ In Supabase Dashboard → **Authentication → URL Configuration**:
 In Supabase Dashboard → **Authentication → Settings**:
 
 - Disable public/new user sign-ups. Admin invitations from the Edge Function are still the intended onboarding path.
-- Ensure email delivery/SMTP is configured and test invitation delivery before inviting staff.
+- Ensure email delivery/SMTP is configured and test both invitation and password-reset delivery before inviting staff.
+- Review the Invite user and Reset password email templates so they use the configured redirect URL correctly.
 
 ## Edge Function deployment
 
@@ -70,8 +75,10 @@ The function currently restricts browser origins to `https://topcuz-pub.westernj
 7. A cashier cannot open the manager dashboard or use management RPCs.
 8. An inactive staff profile is denied access even if the Auth account still exists.
 9. An invitation is recorded in `pos_audit`.
-10. Expired/invalid invite links fail safely and require a fresh invitation.
+10. A staff member can request a password-reset email using their registered email, set a new password, and sign in.
+11. An unknown email address does not produce a different on-screen response from a known account.
+12. Expired/invalid invite and reset links fail safely and require a fresh link.
 
-## Not yet done
+## Deployment status
 
-This change adds source code only. It does not deploy the Edge Function, change live Supabase Auth settings, create the first owner, or publish the Cloudflare site. Complete those steps only after the pull request has been reviewed and approved.
+The onboarding code has been merged into the `development` branch only. It is not yet deployed to the live Cloudflare site. Supabase Auth settings, Edge Function deployment, first-owner creation, and end-to-end email/browser tests remain outstanding. Do not publish or enable invitations until those prerequisites are completed and approved.
