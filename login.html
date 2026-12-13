@@ -17,6 +17,19 @@ body::after{width:300px;height:300px;background:#e6b86622;bottom:-100px;right:-6
 .intro p{margin:10px 0 0;color:var(--muted);font-size:clamp(15px,3.4vw,18px)}
 .crew{position:relative;height:250px;margin-top:6px}
 .floor{position:absolute;left:4%;right:4%;bottom:6px;height:38px;border-radius:50%;background:radial-gradient(ellipse,#e6b86633,transparent 70%)}
+.scene{position:absolute;inset:0;overflow:hidden;border-radius:24px;pointer-events:none;z-index:0;perspective:700px}
+.wall{position:absolute;left:4%;right:4%;top:6%;height:58%;border:1px solid #e6b86633;border-bottom:0;border-radius:14px 14px 0 0;background:linear-gradient(180deg,#1b150d,#0c0906);transform:rotateX(10deg);transform-origin:50% 100%;overflow:hidden}
+.bottles{position:absolute;left:6%;right:6%;top:14%;height:22%;background:repeating-linear-gradient(90deg,transparent 0 12px,#2e6b4a55 12px 18px,transparent 18px 30px,#8a4a1f66 30px 36px,transparent 36px 50px,#c9d8e233 50px 55px,transparent 55px 70px)}
+.shelf{position:absolute;left:6%;right:6%;height:5px;background:linear-gradient(90deg,#8a6128,#e6b866,#8a6128)}
+.door{position:absolute;left:-1%;top:14%;width:13%;height:56%;border:1px solid #e6b86655;border-bottom:0;border-radius:10px 10px 0 0;background:linear-gradient(90deg,#e6b86630,#0000)}
+.lamp{position:absolute;top:-6%;width:110px;height:110px;border-radius:50%;background:radial-gradient(#ffd98a66,transparent 70%);filter:blur(4px)}
+.bar{position:absolute;left:-4%;right:-4%;bottom:12%;height:24%;perspective:600px;background:linear-gradient(180deg,#2a1d10,#0a0704);border-top:1px solid #e6b86688;box-shadow:0 -10px 40px #e6b86622}
+.bar::before{content:"";position:absolute;left:0;right:0;top:-14px;height:22px;background:linear-gradient(180deg,#f5d69f,#8a5d24);border-radius:6px;transform:rotateX(60deg);transform-origin:50% 100%;box-shadow:0 10px 24px #000b}
+.drink{position:absolute;left:44%;bottom:37%;width:22px;height:30px;border:2px solid #fff9;border-top:0;border-radius:0 0 9px 9px;overflow:hidden;background:#0005}
+.drink i{position:absolute;left:0;right:0;bottom:0;height:72%;background:linear-gradient(#f5d69f,#c28638)}
+.say{position:absolute;bottom:100%;left:50%;margin-bottom:10px;padding:8px 12px;border-radius:14px;border:1px solid #e6b86666;background:rgba(14,11,7,.86);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--white);font-size:12px;white-space:nowrap;box-shadow:0 10px 30px #000a;opacity:0;visibility:hidden;pointer-events:none}
+.skip{display:block;margin:8px auto 0;min-height:36px;padding:0 12px;background:none;border:0;color:var(--muted);font-family:inherit;font-size:12px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+.skip[hidden]{display:none}
 .char{position:absolute;bottom:14px;left:0;width:clamp(78px,21vw,150px);transform-origin:50% 100%;will-change:transform}
 .char svg{width:100%;height:auto;display:block;overflow:visible}
 .char .tag{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);white-space:nowrap;opacity:.85}
@@ -70,8 +83,8 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #e6b86633}
 <div class="app">
 <header class="brand"><b>TOPCUZ</b><span>PUB</span></header>
 <section class="stage" id="stage">
- <div class="intro" id="intro"><h1>Welcome to TopCuz Pub</h1><p>Who is logging in today?</p></div>
- <div class="crew" id="crew" aria-hidden="true"><div class="floor"></div></div>
+ <div class="intro" id="intro"><h1>Welcome to TopCuz Pub</h1><p>Who is logging in today?</p><button class="skip" id="skip" type="button">Skip intro</button></div>
+ <div class="crew" id="crew" aria-hidden="true"><div class="scene" id="scene"><div class="wall"><div class="bottles"></div><div class="shelf" style="top:30%"></div><div class="shelf" style="top:52%"></div></div><div class="door"></div><div class="lamp" style="left:22%"></div><div class="lamp" style="left:70%"></div><div class="bar"></div><div class="drink" id="drink"><i></i></div></div><div class="floor"></div></div>
  <div class="roles" id="roles"><button class="primary" data-role="manager" type="button">Manager</button><button data-role="cashier" type="button">Cashier</button></div>
 
  <aside class="panel" id="panel">
@@ -111,7 +124,7 @@ const props={
  manager:`<path d="M92 104l8 40" stroke="#1a1a1a" stroke-width="12" stroke-linecap="round"/><rect x="62" y="108" width="36" height="46" rx="4" fill="#111" stroke="#e6b866" stroke-width="2" transform="rotate(-8 80 130)"/><rect x="66" y="113" width="28" height="36" rx="2" fill="#e6b86655" transform="rotate(-8 80 130)"/><path d="M70 130h20M70 138h14" stroke="#e6b866" stroke-width="2" transform="rotate(-8 80 130)"/><path d="M30 104l-4 44" stroke="#1a1a1a" stroke-width="12" stroke-linecap="round"/>`,
  cashier:`<path d="M30 104l6 44M90 104l-6 44" stroke="#1a1a1a" stroke-width="12" stroke-linecap="round"/><path d="M34 150h52l-6-24H40z" fill="#222" stroke="#e6b866" stroke-width="2"/><rect x="44" y="108" width="32" height="20" rx="3" fill="#0d0d0d" stroke="#e6b866" stroke-width="2"/><rect x="48" y="112" width="24" height="10" fill="#e6b86688"/>`,
  waitress:`<path d="M30 104l-4 44" stroke="#1a1a1a" stroke-width="12" stroke-linecap="round"/><path d="M90 104l12 -26" stroke="#1a1a1a" stroke-width="12" stroke-linecap="round"/><ellipse cx="102" cy="72" rx="26" ry="5" fill="#e6b866"/><rect x="98" y="52" width="9" height="19" rx="2" fill="#fbf8f2" opacity=".85"/><circle cx="116" cy="62" r="7" fill="#c0392b"/><circle cx="116" cy="62" r="3" fill="#e6b866"/>`,
- bartender:`<path d="M30 104l-4 44" stroke="#1a1a1a" stroke-width="12" stroke-linecap="round"/><path d="M90 104l8 -24" stroke="#1a1a1a" stroke-width="12" stroke-linecap="round"/><g transform="rotate(14 100 66)"><rect x="92" y="38" width="16" height="10" rx="3" fill="#e6b866"/><path d="M90 48h20l-3 38H93z" fill="#cfcfcf" stroke="#e6b866" stroke-width="1.5"/><rect x="95" y="30" width="10" height="9" rx="3" fill="#e6b866"/></g>`
+ bartender:`<path d="M30 104l-4 44" stroke="#1a1a1a" stroke-width="12" stroke-linecap="round"/><path d="M90 104l8 -24" stroke="#1a1a1a" stroke-width="12" stroke-linecap="round"/><g transform="rotate(14 100 66)"><g class="shaker"><rect x="92" y="38" width="16" height="10" rx="3" fill="#e6b866"/><path d="M90 48h20l-3 38H93z" fill="#cfcfcf" stroke="#e6b866" stroke-width="1.5"/><rect x="95" y="30" width="10" height="9" rx="3" fill="#e6b866"/></g></g>`
 };
 const crewData=[
  {id:"manager",label:"Manager",skin:"#e0ac80",hair:"#1a120a",suit:"#141414",accent:"#e6b866",prop:props.manager},
@@ -195,7 +208,7 @@ function buildShow(role){
 }
 
 function select(role){
- if(current||timeline?.isActive())return;
+ if(current||!introDone||timeline?.isActive())return;
  current=role;
  const c=copy[role];
  $("title").textContent=c.title;$("hint").textContent=c.hint;$("pvTitle").textContent=c.pv;
@@ -216,11 +229,58 @@ function back(){
 document.querySelectorAll("[data-role]").forEach(b=>b.addEventListener("click",()=>select(b.dataset.role)));
 $("back").addEventListener("click",back);
 addEventListener("keydown",e=>{if(e.key==="Escape")back()});
-addEventListener("resize",()=>{if(!timeline?.isActive())placeCrew()});
+addEventListener("resize",()=>{if(introDone&&!timeline?.isActive())placeCrew()});
+
+let introDone=false,introTl=null;
+const guest=document.createElement("div");
+guest.className="char";
+guest.innerHTML=figure({skin:"#b8805a",hair:"#2a1a10",suit:"#34495e",accent:"#e6b866",prop:""})+'<span class="tag">Guest</span>';
+crew.appendChild(guest);
+
+function talk(tl,el,text,t,dur){
+ const bubble=document.createElement("div");
+ bubble.className="say";bubble.textContent=text;el.appendChild(bubble);
+ gsap.set(bubble,{xPercent:-50,y:6});
+ tl.to(bubble,{autoAlpha:1,y:0,duration:.35,ease:"back.out(1.6)"},t).to(bubble,{autoAlpha:0,duration:.3},t+dur);
+}
+
+function buildIntro(){
+ const W=crew.clientWidth,cw=els.manager.offsetWidth,home=poses(null),b=els.bartender,shaker=b.querySelector(".shaker"),drink=$("drink"),drinkFill=drink.querySelector("i"),g=guest;
+ const tl=gsap.timeline({onComplete:()=>{introDone=true;g.remove();$("skip").hidden=true}});
+ gsap.set([els.manager,els.cashier,els.waitress],{autoAlpha:0});
+ gsap.set(b,{x:W*.66-cw/2});
+ gsap.set(g,{x:-cw*1.2});
+ gsap.set(drink,{autoAlpha:0});
+ gsap.set(roles,{autoAlpha:0,y:12});
+ tl.from($("scene"),{autoAlpha:0,duration:.8},0)
+   .to(g,{x:W*.34-cw/2,duration:2.6,ease:"power1.inOut"},.4)
+   .to(g,{y:-4,duration:.18,repeat:13,yoyo:true,ease:"sine.inOut"},.4);
+ talk(tl,b,"Evening! What can I pour you?",3.1,1.9);
+ tl.to(b,{scale:1.03,duration:.35,yoyo:true,repeat:1,ease:"sine.inOut"},3);
+ talk(tl,g,"Something cold, please.",5.2,1.7);
+ tl.to(shaker,{rotation:-16,transformOrigin:"50% 60%",duration:.12,repeat:9,yoyo:true,ease:"sine.inOut"},5.4);
+ tl.fromTo(drink,{scale:.6},{autoAlpha:1,scale:1,duration:.35,ease:"back.out(2)"},6.3)
+   .from(drinkFill,{scaleY:0,transformOrigin:"50% 100%",duration:1.3,ease:"power1.inOut"},6.5)
+   .to(drink,{autoAlpha:0,y:-10,duration:.4},8.1);
+ talk(tl,g,"Thanks, mate!",8.3,1.5);
+ tl.to(g,{x:W*.08-cw/2,scale:.72,duration:2.8,ease:"power1.inOut"},9)
+   .to(g,{rotation:-3,duration:.28,repeat:9,yoyo:true,ease:"sine.inOut"},9)
+   .to(g,{autoAlpha:0,duration:.6},11.4);
+ tl.to(shaker,{rotation:-14,transformOrigin:"50% 60%",duration:.14,repeat:7,yoyo:true,ease:"sine.inOut"},9.6);
+ talk(tl,b,"Coming right up!",9.8,1.4);
+ tl.to(b,{...home.bartender,duration:1,ease:"power3.inOut"},11.6)
+   .to([els.manager,els.cashier,els.waitress],{autoAlpha:1,y:0,duration:.6,stagger:.1},11.6)
+   .to(roles,{autoAlpha:1,y:0,duration:.6,ease:"power2.out"},12.4);
+ return tl;
+}
 
 placeCrew();
-gsap.from(".char",{y:30,autoAlpha:0,duration:T*1.4,stagger:.1,ease:"power2.out"});
-gsap.from([intro,roles],{autoAlpha:0,y:12,duration:T*1.3,stagger:.1,delay:.2});
+if(reduce){
+ introDone=true;guest.remove();$("skip").hidden=true;gsap.set(roles,{autoAlpha:1});
+}else{
+ introTl=buildIntro();
+}
+$("skip").addEventListener("click",()=>introTl?.timeScale(6));
 
 // ---- Auth (unchanged behaviour) ----
 const form=$("loginForm"),btn=$("submit"),msg=$("message");
