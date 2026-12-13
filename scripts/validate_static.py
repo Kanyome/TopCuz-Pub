@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+"""Dependency-free static checks for the TopCuz Pub HTML/Workers application."""
+from html.parser import HTMLParser
+from pathlib import Path
+import json
+import re
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+PAGES = ("index.html", "login.html", "pos.html", "dashboard.html", "set-password.html")
+PROTECTED_PAGES = ("login.html", "pos.html", "dashboard.html", "set-password.html")
+
+class ScriptCollector(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=False)
+        self.inline_scripts = []
+        self._script_attrs = None
+        self._script_parts = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag.lower() == "script":
+            self._script_attrs = dict(attrs)
+            self._script_parts = []
+
+    def handle_data(self, data):
+        if self._script_attrs is not None and "src" not in self._script_attrs:
+            self._script_parts.append(data)
+
+    def handle_endtag(self, tag):
+        if tag.lower() == "script" and self._script_attrs is not None:
+            code = "".join(self._script_parts)
+            if code.strip():
+                self.inline_scripts.append((self._script_attrs.get("type", ""), code))
+            self._script_attrs = None
+            self._script_parts = []
+
+def fail(message):
+    print(f"FAIL: {message}", file=sys.stderr)
+    raise SystemExit(1)
+
+config_path = ROOT / "wrangler.jsonc"
+try:
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+except Exception as exc:
+    fail(f"wrangler.jsonc must be valid JSON-compatible JSONC: {exc}")
+
+if config.get("name") != "topcuz-pub":
+    fail("Wrangler worker name must remain topcuz-pub")
+if config.get("assets", {}).get("directory") != ".":
+    fail("Workers Static Assets directory must remain the repository root")
+if not isinstance(config.get("previews"), dict):
+    fail('wrangler.jsonc must contain a "previews": {} block for Cloudflare Preview Builds')
+
+ignore_text = (ROOT / ".assetsignore").read_text(encoding="utf-8")
+for required in ("supabase/", "docs/", ".github/", ".env*", ".dev.vars"):
+    if required not in ignore_text:
+        fail(f".assetsignore must exclude {required}")
+
+for page in PAGES:
+    path = ROOT / page
+    if not path.is_file():
+        fail(f"required application page is missing: {page}")
+    parser = ScriptCollector()
+    try:
+        parser.feed(path.read_text(encoding="utf-8"))
+        parser.close()
+    except Exception as exc:
+        fail(f"HTML parser failed for {page}: {exc}")
+
+    if page in PROTECTED_PAGES and "./auth.js" not in path.read_text(encoding="utf-8"):
+        fail(f"{page} must load the shared auth.js guard/client")
+
+    for index, (script_type, code) in enumerate(parser.inline_scripts, start=1):
+        suffix = ".mjs" if script_type == "module" else ".js"
+        with tempfile.NamedTemporaryFile("w", suffix=suffix, encoding="utf-8", delete=False) as tmp:
+            tmp.write(code)
+            temp_path = Path(tmp.name)
+        try:
+            check = subprocess.run(
+                ["node", "--check", str(temp_path)],
+                capture_output=True, text=True, check=False
+            )
+            if check.returncode:
+                fail(f"inline JavaScript syntax error in {page} script {index}:\n{check.stderr}")
+        finally:
+            temp_path.unlink(missing_ok=True)
+
+browser_files = [ROOT / "auth.js"] + [ROOT / page for page in PAGES]
+dashboard_source = (ROOT / "dashboard.html").read_text(encoding="utf-8")
+email_regex = r"/^[^\s@]+@[^\s@]+\.[^\s@]+$/"
+if email_regex not in dashboard_source:
+    fail("staff invitation email validation must use the whitespace-aware email regex")
+python_email_regex = r"^[^\s@]+@[^\s@]+\.[^\s@]+$"
+if not re.fullmatch(python_email_regex, "staff@example.com"):
+    fail("staff invitation email validation regression test failed")
+for invalid_email in ("staff member@example.com", "staff@ example.com", "staff@example.com "):
+    if re.fullmatch(python_email_regex, invalid_email):
+        fail("staff invitation email validation must reject whitespace")
+secret_patterns = (r"sb_secret_", r"SUPABASE_SERVICE_ROLE_KEY", r"service_role[ \\t]*[:=]")
+for path in browser_files:
+    source = path.read_text(encoding="utf-8")
+    for pattern in secret_patterns:
+        if re.search(pattern, source, re.IGNORECASE):
+            fail(f"possible privileged Supabase credential in browser file: {path.name}")
+
+print("PASS: Wrangler config, asset exclusions, required pages, shared auth references, and inline JavaScript syntax.")
+print("NOTE: This is a static gate; it does not replace authenticated POS/database acceptance tests.")
