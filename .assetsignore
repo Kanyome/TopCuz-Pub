@@ -1,0 +1,15 @@
+# Keep the Worker deployment limited to browser-facing application assets.
+# Do not publish repository documentation, database migrations, or server functions.
+README.md
+*.md
+docs/
+supabase/
+.github/
+.git/
+wrangler.jsonc
+wrangler.toml
+package.json
+package-lock.json
+npm-shrinkwrap.json
+.env*
+.dev.vars
