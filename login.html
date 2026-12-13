@@ -1,25 +1,27 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a0a0a"><title>TopCuz Pub | Staff sign in</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a0a0a"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><title>TopCuz Pub | Staff sign in</title>
 <style>
 :root{color-scheme:dark;--gold:#e6b866;--white:#fbf8f2;--muted:#a9a196}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;min-height:100dvh;overflow-x:hidden;background:radial-gradient(ellipse 80% 55% at 50% 0%,#2a2014 0%,#0d0b09 55%,#050505 100%);font-family:Inter,system-ui,Segoe UI,sans-serif;color:var(--white)}
+body{margin:0;min-height:100dvh;overflow-x:hidden;background:radial-gradient(ellipse 70% 40% at 50% -4%,#4a3519 0%,transparent 65%),radial-gradient(ellipse 120% 70% at 50% 110%,#1a1208 0%,#050505 70%),#060504;font-family:Inter,system-ui,Segoe UI,sans-serif;color:var(--white)}
 body::before,body::after{content:"";position:fixed;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:0}
 body::before{width:340px;height:340px;background:#e6b86633;top:-120px;left:-80px}
 body::after{width:300px;height:300px;background:#e6b86622;bottom:-100px;right:-60px}
 .app{position:relative;z-index:1;min-height:100dvh;display:flex;flex-direction:column;padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));max-width:1100px;margin:0 auto}
 .brand{text-align:center}
-.brand b{display:block;font:700 26px Georgia,serif;letter-spacing:.28em;color:var(--gold);text-indent:.28em}
+.brand b{display:block;font:600 32px 'Cormorant Garamond',Georgia,serif;letter-spacing:.32em;color:var(--gold);text-indent:.32em}
 .brand span{font-size:10px;letter-spacing:.6em;color:var(--muted);text-indent:.6em;display:block;margin-top:2px}
 .stage{position:relative;display:flex;flex-direction:column;flex:1}
 .intro{text-align:center;margin:22px 0 4px}
-.intro h1{margin:0;font:600 clamp(26px,6vw,44px)/1.1 Georgia,serif;background:linear-gradient(180deg,#fff,#e6b866);-webkit-background-clip:text;background-clip:text;color:transparent}
+.intro h1{margin:0;font:600 clamp(30px,6.4vw,50px)/1.05 'Cormorant Garamond',Georgia,serif;background:linear-gradient(180deg,#fff,#e6b866);-webkit-background-clip:text;background-clip:text;color:transparent}
 .intro p{margin:10px 0 0;color:var(--muted);font-size:clamp(15px,3.4vw,18px)}
 .crew{position:relative;height:250px;margin-top:6px}
 .floor{position:absolute;left:4%;right:4%;bottom:6px;height:38px;border-radius:50%;background:radial-gradient(ellipse,#e6b86633,transparent 70%)}
 .scene{position:absolute;inset:0;overflow:hidden;border-radius:24px;pointer-events:none;z-index:0;perspective:700px}
-.wall{position:absolute;left:4%;right:4%;top:6%;height:58%;border:1px solid #e6b86633;border-bottom:0;border-radius:14px 14px 0 0;background:linear-gradient(180deg,#1b150d,#0c0906);transform:rotateX(10deg);transform-origin:50% 100%;overflow:hidden}
-.bottles{position:absolute;left:6%;right:6%;top:14%;height:22%;background:repeating-linear-gradient(90deg,transparent 0 12px,#2e6b4a55 12px 18px,transparent 18px 30px,#8a4a1f66 30px 36px,transparent 36px 50px,#c9d8e233 50px 55px,transparent 55px 70px)}
+.wall{position:absolute;left:4%;right:4%;top:6%;height:58%;border:1px solid #e6b86633;border-bottom:0;border-radius:14px 14px 0 0;background:radial-gradient(ellipse 60% 60% at 50% 30%,#5a3f1a88,transparent 70%),linear-gradient(180deg,#1b150d,#0c0906);transform:rotateX(10deg);transform-origin:50% 100%;overflow:hidden}
+.bottles{position:absolute;left:6%;right:6%;top:14%;height:22%;display:flex;align-items:flex-end;justify-content:space-between}
+.bottles i{width:12px;border-radius:4px 4px 2px 2px;background:linear-gradient(90deg,#0009,#fff4 35%,#0009),var(--c);box-shadow:0 0 14px #e6b86620}
+.scene::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 65% 60% at 50% 45%,transparent 45%,#000b)}
 .shelf{position:absolute;left:6%;right:6%;height:5px;background:linear-gradient(90deg,#8a6128,#e6b866,#8a6128)}
 .door{position:absolute;left:-1%;top:14%;width:13%;height:56%;border:1px solid #e6b86655;border-bottom:0;border-radius:10px 10px 0 0;background:linear-gradient(90deg,#e6b86630,#0000)}
 .lamp{position:absolute;top:-6%;width:110px;height:110px;border-radius:50%;background:radial-gradient(#ffd98a66,transparent 70%);filter:blur(4px)}
@@ -40,20 +42,20 @@ body::after{width:300px;height:300px;background:#e6b86622;bottom:-100px;right:-6
 @keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.025,1.03)}}
 @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
 .roles{display:flex;gap:12px;justify-content:center;padding:14px 0 6px;position:relative;z-index:4}
-.roles button{flex:1;max-width:220px;min-height:56px;border-radius:16px;font-weight:700;font-size:16px;font-family:inherit;cursor:pointer;color:var(--white);border:1px solid #e6b86655;background:rgba(255,255,255,.06);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:transform .2s,border-color .2s;letter-spacing:.04em}
-.roles button.primary{background:linear-gradient(135deg,#f3d49a,#c08a3a);color:#1b1206;border:0}
+.roles button{flex:1;max-width:220px;min-height:56px;border-radius:14px;font-weight:600;font-size:13px;font-family:inherit;text-transform:uppercase;cursor:pointer;color:var(--white);border:1px solid #e6b86650;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.015));box-shadow:inset 0 1px 0 #ffffff1f;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:transform .2s,border-color .2s,box-shadow .2s;letter-spacing:.2em}
+.roles button.primary{background:linear-gradient(135deg,#f3d49a,#c08a3a);color:#1b1206;border:0;box-shadow:0 12px 32px #e6b86644,inset 0 1px 0 #fff8}
 .roles button:hover{transform:translateY(-2px);border-color:var(--gold)}
 .roles button:active{transform:scale(.97)}
 .panel{position:relative;display:none;flex-direction:column;gap:12px;margin-top:8px;z-index:5}
 .glass{border:1px solid #e6b86640;border-radius:24px;background:linear-gradient(145deg,rgba(255,255,255,.1),rgba(255,255,255,.03));backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);box-shadow:0 24px 70px #000a,inset 0 1px 0 #ffffff22}
 .card{padding:22px}
 .back{background:none;border:0;color:var(--gold);font-weight:600;font-size:14px;font-family:inherit;cursor:pointer;padding:8px 0;min-height:40px;margin-bottom:4px}
-.card h2{margin:0 0 4px;font:600 22px Georgia,serif}
+.card h2{margin:0 0 4px;font:600 30px/1.1 'Cormorant Garamond',Georgia,serif}
 .hint{margin:0 0 6px;color:var(--muted);font-size:13px}
-label{display:block;font-size:12px;color:var(--muted);margin:14px 0 6px}
+label{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);margin:14px 0 8px}
 input{width:100%;padding:14px;min-height:50px;border-radius:12px;border:1px solid #ffffff26;background:#00000066;color:#fff;font-size:16px;outline:none;transition:border-color .2s,box-shadow .2s}
 input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #e6b86633}
-.btn{width:100%;min-height:50px;border:0;border-radius:12px;font-weight:800;font-size:15px;font-family:inherit;cursor:pointer;margin-top:18px;background:linear-gradient(135deg,#f5d69f,#c28638);color:#1b1206}
+.btn{width:100%;min-height:52px;border:0;border-radius:12px;font-weight:700;font-size:13px;font-family:inherit;text-transform:uppercase;letter-spacing:.18em;cursor:pointer;margin-top:18px;background:linear-gradient(135deg,#f5d69f,#c28638);color:#1b1206;box-shadow:0 12px 30px #c2863844,inset 0 1px 0 #fff8}
 .btn:disabled{opacity:.55;cursor:wait}
 .link{display:block;width:100%;min-height:44px;margin-top:8px;background:none;border:1px solid #ffffff22;border-radius:12px;color:var(--white);font-weight:600;font-size:14px;font-family:inherit;cursor:pointer}
 .msg{min-height:20px;margin-top:12px;font-size:13px;color:#ffb4a9;text-align:center}.msg.ok{color:#b9e8b0}
@@ -84,7 +86,7 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #e6b86633}
 <header class="brand"><b>TOPCUZ</b><span>PUB</span></header>
 <section class="stage" id="stage">
  <div class="intro" id="intro"><h1>Welcome to TopCuz Pub</h1><p>Who is logging in today?</p><button class="skip" id="skip" type="button">Skip intro</button></div>
- <div class="crew" id="crew" aria-hidden="true"><div class="scene" id="scene"><div class="wall"><div class="bottles"></div><div class="shelf" style="top:30%"></div><div class="shelf" style="top:52%"></div></div><div class="door"></div><div class="lamp" style="left:22%"></div><div class="lamp" style="left:70%"></div><div class="bar"></div><div class="drink" id="drink"><i></i></div></div><div class="floor"></div></div>
+ <div class="crew" id="crew" aria-hidden="true"><div class="scene" id="scene"><div class="wall"><div class="bottles" id="bottles"></div><div class="shelf" style="top:30%"></div><div class="shelf" style="top:52%"></div></div><div class="door"></div><div class="lamp" style="left:22%"></div><div class="lamp" style="left:70%"></div><div class="bar"></div><div class="drink" id="drink"><i></i></div></div><div class="floor"></div></div>
  <div class="roles" id="roles"><button class="primary" data-role="manager" type="button">Manager</button><button data-role="cashier" type="button">Cashier</button></div>
 
  <aside class="panel" id="panel">
@@ -231,6 +233,7 @@ $("back").addEventListener("click",back);
 addEventListener("keydown",e=>{if(e.key==="Escape")back()});
 addEventListener("resize",()=>{if(introDone&&!timeline?.isActive())placeCrew()});
 
+[[30,"#2e6b4a"],[46,"#7a3b1a"],[38,"#c9a24a"],[54,"#1f3c57"],[42,"#5b2d4f"],[34,"#2e6b4a"],[50,"#8a4a1f"],[40,"#c9a24a"],[58,"#1f3c57"],[36,"#7a3b1a"],[48,"#2e6b4a"],[32,"#5b2d4f"],[44,"#c9a24a"],[56,"#7a3b1a"],[38,"#1f3c57"],[52,"#2e6b4a"]].forEach(([h,c])=>{const i=document.createElement("i");i.style.height=h+"%";i.style.setProperty("--c",c);$("bottles").appendChild(i)});
 let introDone=false,introTl=null;
 const guest=document.createElement("div");
 guest.className="char";
