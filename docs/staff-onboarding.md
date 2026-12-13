@@ -38,3 +38,29 @@ Do not use `--no-verify-jwt`. The function independently verifies the caller's S
 5. Confirm the cashier can access POS but cannot open the management dashboard.
 6. Sign in as a manager and verify that inviting a manager/owner is rejected.
 7. Do not invite production staff until the owner has approved the test and the email/redirect settings are confirmed.
+
+
+## Role enforcement and transaction visibility
+
+The application deliberately uses the existing `staff_profiles` and `staff_roles` tables; do not create a parallel `profiles` table. The browser reads the signed-in user's active staff profile and role for navigation only. Database RLS policies and role-checking RPCs remain the authorization boundary.
+
+- Managers and owners can read all POS sales, credit, EFT, cash-up and cash-drop records for reporting.
+- Cashiers can read only rows they created in POS sales, credit, credit payments, EFT and cash-ups.
+- Cash-drop records are management-only because a manager/owner approves and records the drop.
+- Menu items are readable by active staff; menu, inventory and staff changes are restricted to manager/owner RPCs.
+- The login role selector is a convenience check. The database role is always authoritative; a mismatch signs the session out.
+- Sign out clears the Supabase session and returns to `/login.html`.
+
+## Role-access acceptance checks
+
+Run these checks with one active cashier and one active manager/owner after applying the migration:
+
+1. Cashier signs in choosing **Cashier** and reaches `/pos.html`.
+2. Cashier choosing **Manager / Owner** is signed out and receives an authorization message.
+3. Manager choosing **Cashier** is signed out and receives an authorization message.
+4. Cashier can read their own POS sale, credit, EFT, credit-payment and cash-up rows, but cannot read another cashier's rows.
+5. Cashier cannot read cash-drop records or the audit trail.
+6. Manager/owner can read all operational records and the audit trail.
+7. Cashier attempts to call menu, inventory or staff-management RPCs directly; each must return a permission error.
+8. An inactive staff profile or a user without a staff role cannot read staff data or execute POS RPCs.
+9. Sign out from either page; refresh the protected page and confirm it returns to login.
