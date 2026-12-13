@@ -8,14 +8,14 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./auth.js"></script><script>
 let staff,menu=[],cart={},category="All";
 const $=id=>document.getElementById(id), money=topcuzMoney;
-function say(t,ok=false){$("status").innerHTML='<div class="notice" style="'+(ok?'background:#dcfce7;color:#166534':'')+'">'+t+'</div>'}
+function say(t,ok=false){const box=document.createElement("div");box.className="notice";if(ok){box.style.background="#dcfce7";box.style.color="#166534"}box.textContent=String(t??"");$("status").replaceChildren(box)}
 function openDialog(html){$("dialog").innerHTML=html;$("modal").classList.add("open")}
 function closeDialog(){$("modal").classList.remove("open")}
 $("modal").addEventListener("click",e=>{if(e.target===$("modal"))closeDialog()});
-async function init(){try{staff=await topcuzRequireStaff(["cashier","manager","owner"]);$("staffLabel").textContent=staff.profile.display_name+" · "+staff.role.toUpperCase();await loadMenu()}catch(e){console.error(e)}}
+async function init(){try{staff=await topcuzRequireStaff(["cashier","manager","owner"]);if(!staff)return;$("staffLabel").textContent=staff.profile.display_name+" · "+staff.role.toUpperCase();await loadMenu()}catch(e){console.error(e)}}
 async function loadMenu(){const {data,error}=await topcuzClient.from("menu_items").select("id,name,price,category,icon").eq("is_active",true).order("category").order("name");if(error){say("Could not load menu: "+error.message);return}menu=data||[];renderCategories();renderMenu()}
-function renderCategories(){const cats=["All",...new Set(menu.map(x=>x.category))];$("categories").innerHTML=cats.map(c=>'<button class="'+(category===c?'active':'')+'" onclick="category='+JSON.stringify(c)+';renderCategories();renderMenu()">'+c+'</button>').join("")}
-function renderMenu(){const q=$("search").value.toLowerCase();const rows=menu.filter(x=>(category==="All"||x.category===category)&&x.name.toLowerCase().includes(q));$("menu").innerHTML=rows.map(x=>'<button class="item" onclick="add('+x.id+')"><span class="ico">'+(x.icon||"🍽️")+'</span><b>'+esc(x.name)+'</b><small>'+money(x.price)+'</small></button>').join("")||'<p class="muted">No matching menu items.</p>'}
+function renderCategories(){const cats=["All",...new Set(menu.map(x=>x.category))];$("categories").innerHTML=cats.map(c=>'<button type="button" data-category="'+esc(c)+'" class="'+(category===c?'active':'')+'">'+esc(c)+'</button>').join("");$("categories").querySelectorAll("[data-category]").forEach(b=>b.addEventListener("click",()=>{category=b.dataset.category;renderCategories();renderMenu()}))}
+function renderMenu(){const q=$("search").value.toLowerCase();const rows=menu.filter(x=>(category==="All"||x.category===category)&&x.name.toLowerCase().includes(q));$("menu").innerHTML=rows.map(x=>'<button type="button" class="item" data-item-id="'+Number(x.id)+'"><span class="ico">'+esc(x.icon||"🍽️")+'</span><b>'+esc(x.name)+'</b><small>'+money(x.price)+'</small></button>').join("")||'<p class="muted">No matching menu items.</p>';$("menu").querySelectorAll("[data-item-id]").forEach(b=>b.addEventListener("click",()=>add(Number(b.dataset.itemId))))}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function add(id){cart[id]=(cart[id]||0)+1;renderCart()}
 function qty(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];renderCart()}
