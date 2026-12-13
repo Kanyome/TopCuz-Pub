@@ -1,136 +1,179 @@
-// Staff-only invitation endpoint for TopCuz Pub.
-// Deploy with JWT verification enabled. Never expose the service-role key to the browser.
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.89.0";
 
-const APP_ORIGIN = "https://topcuz-pub.westernj.workers.dev";
 const corsHeaders = {
-  "Access-Control-Allow-Origin": APP_ORIGIN,
+  "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Vary": "Origin",
 };
 
-function response(status: number, body: Record<string, unknown>) {
+function respond(body: Record<string, unknown>, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
+    headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8" },
   });
 }
 
+function getSecretKey(): string {
+  const legacy = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (legacy) return legacy;
+  const raw = Deno.env.get("SUPABASE_SECRET_KEYS");
+  if (raw) {
+    try {
+      const keys = JSON.parse(raw) as Record<string, string>;
+      const key = keys.default ?? Object.values(keys)[0];
+      if (key) return key;
+    } catch {
+      throw new Error("SUPABASE_SECRET_KEYS is not valid JSON.");
+    }
+  }
+  throw new Error("A Supabase secret/service-role key is not configured.");
+}
+
 Deno.serve(async (req: Request) => {
-  const origin = req.headers.get("origin");
-  if (origin !== APP_ORIGIN) return new Response("Forbidden origin", { status: 403 });
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
-  if (req.method !== "POST") return response(405, { error: "Method not allowed" });
+  if (req.method !== "POST") return respond({ error: "Method not allowed." }, 405);
 
-  if (Number(req.headers.get("content-length") || 0) > 8192) return response(413, { error: "Request is too large." });
+  const authorization = req.headers.get("Authorization");
+  const token = authorization?.match(/^Bearer\s+(.+)$/i)?.[1];
+  if (!token) return respond({ error: "Sign in with an authorised staff account first." }, 401);
 
-  const authorization = req.headers.get("Authorization") || "";
-  const token = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
-  if (!token) return response(401, { error: "Sign in with an authorised staff account." });
+  const projectUrl = Deno.env.get("SUPABASE_URL");
+  if (!projectUrl) return respond({ error: "Staff invitations are not configured." }, 500);
 
-  const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
-  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!supabaseUrl || !anonKey || !serviceRoleKey) {
-    return response(500, { error: "Staff invitation service is not configured." });
-  }
-
-  const callerClient = createClient(supabaseUrl, anonKey, {
-    global: { headers: { Authorization: `Bearer ${token}` } },
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-  const admin = createClient(supabaseUrl, serviceRoleKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-
-  const { data: authData, error: authError } = await callerClient.auth.getUser();
-  if (authError || !authData.user) return response(401, { error: "Your session is invalid. Sign in again." });
-  const actorId = authData.user.id;
-
-  const [{ data: actorProfile, error: profileError }, { data: actorRoles, error: rolesError }] = await Promise.all([
-    admin.from("staff_profiles").select("display_name,is_active").eq("user_id", actorId).maybeSingle(),
-    admin.from("staff_roles").select("role").eq("user_id", actorId),
-  ]);
-  if (profileError || rolesError) return response(500, { error: "Could not verify staff permissions." });
-  if (!actorProfile?.is_active || !actorRoles?.length) {
-    return response(403, { error: "An active staff role is required." });
-  }
-
-  const roles = actorRoles.map((row: { role: string }) => row.role);
-  const isOwner = roles.includes("owner");
-  const isManager = roles.includes("manager") || isOwner;
-  if (!isManager) return response(403, { error: "Manager or owner access is required." });
-
-  let body: { email?: unknown; display_name?: unknown; role?: unknown };
+  let admin: ReturnType<typeof createClient>;
   try {
-    body = await req.json();
-  } catch {
-    return response(400, { error: "A valid JSON request is required." });
+    admin = createClient(projectUrl, getSecretKey(), {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
+  } catch (error) {
+    console.error("Staff invite configuration error:", error);
+    return respond({ error: "Staff invitations are not configured." }, 500);
   }
 
-  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-  const displayName = typeof body.display_name === "string" ? body.display_name.trim() : "";
-  const role = typeof body.role === "string" ? body.role : "";
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
-    return response(400, { error: "Enter a valid staff email address." });
-  }
-  if (displayName.length < 1 || displayName.length > 100) {
-    return response(400, { error: "Display name must be between 1 and 100 characters." });
-  }
-  if (!["cashier", "manager"].includes(role)) {
-    return response(400, { error: "Invitations can be created for cashier or manager roles only." });
-  }
-  if (!isOwner && role !== "cashier") {
-    return response(403, { error: "Managers may invite cashier accounts only." });
-  }
+  try {
+    // Verify the caller's JWT with Supabase Auth; never trust role data from the browser.
+    const { data: authData, error: authError } = await admin.auth.getUser(token);
+    const caller = authData.user;
+    if (authError || !caller) return respond({ error: "Your session is invalid. Sign in again." }, 401);
 
-  const { data: invited, error: inviteError } = await admin.auth.admin.inviteUserByEmail(email, {
-    data: { display_name: displayName, app: "topcuz-pub" },
-    redirectTo: `${APP_ORIGIN}/set-password.html`,
-  });
-  if (inviteError || !invited.user) {
-    return response(400, { error: inviteError?.message || "The invitation could not be created." });
-  }
+    const { data: callerProfile, error: profileError } = await admin
+      .from("staff_profiles")
+      .select("display_name,is_active")
+      .eq("user_id", caller.id)
+      .maybeSingle();
+    const { data: callerRoles, error: rolesError } = await admin
+      .from("staff_roles")
+      .select("role")
+      .eq("user_id", caller.id);
 
-  const userId = invited.user.id;
-  const { error: newProfileError } = await admin.from("staff_profiles").insert({
-    user_id: userId,
-    display_name: displayName,
-    is_active: true,
-  });
-  if (newProfileError) {
-    await admin.auth.admin.deleteUser(userId);
-    return response(500, { error: "Invitation setup failed while creating the staff profile." });
-  }
+    if (profileError || rolesError) {
+      console.error("Could not verify staff inviter:", profileError ?? rolesError);
+      return respond({ error: "Could not verify your staff permissions." }, 500);
+    }
+    if (!callerProfile?.is_active || !callerRoles?.length) {
+      return respond({ error: "Active management access is required." }, 403);
+    }
 
-  const { error: newRoleError } = await admin.from("staff_roles").insert({
-    user_id: userId,
-    role,
-    assigned_by: actorId,
-  });
-  if (newRoleError) {
-    await admin.from("staff_profiles").delete().eq("user_id", userId);
-    await admin.auth.admin.deleteUser(userId);
-    return response(500, { error: "Invitation setup failed while assigning the staff role." });
-  }
+    const callerRole = callerRoles.some((row) => row.role === "owner")
+      ? "owner"
+      : callerRoles.some((row) => row.role === "manager")
+        ? "manager"
+        : "cashier";
+    if (callerRole === "cashier") return respond({ error: "Manager access is required." }, 403);
 
-  const { error: auditError } = await admin.from("pos_audit").insert({
-    action: "staff_invited",
-    detail: { invited_user_id: userId, display_name: displayName, email, role },
-    actor_id: actorId,
-    actor_name: actorProfile.display_name,
-  });
-  if (auditError) {
-    await admin.from("staff_roles").delete().eq("user_id", userId);
-    await admin.from("staff_profiles").delete().eq("user_id", userId);
-    await admin.auth.admin.deleteUser(userId);
-    return response(500, { error: "Invitation setup failed while recording the audit event." });
-  }
+    let payload: { display_name?: unknown; email?: unknown; role?: unknown };
+    try {
+      payload = await req.json();
+    } catch {
+      return respond({ error: "A valid JSON request is required." }, 400);
+    }
 
-  return response(200, {
-    success: true,
-    message: `Invitation sent to ${email}. The account is provisioned but cannot sign in until the invitation is accepted and a password is set.`,
-    staff: { user_id: userId, display_name: displayName, role },
-  });
+    const displayName = typeof payload.display_name === "string" ? payload.display_name.trim() : "";
+    const email = typeof payload.email === "string" ? payload.email.trim().toLowerCase() : "";
+    const role = typeof payload.role === "string" ? payload.role.trim().toLowerCase() : "";
+
+    if (displayName.length < 1 || displayName.length > 100) {
+      return respond({ error: "Enter a staff name between 1 and 100 characters." }, 400);
+    }
+    if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return respond({ error: "Enter a valid staff email address." }, 400);
+    }
+    if (!["cashier", "manager", "owner"].includes(role)) {
+      return respond({ error: "Choose a valid staff role." }, 400);
+    }
+    if (callerRole !== "owner" && role !== "cashier") {
+      return respond({ error: "Managers may invite cashier accounts only." }, 403);
+    }
+
+    const origin = Deno.env.get("TOPCUZ_APP_ORIGIN")?.trim().replace(/\/$/, "");
+    if (!origin || !/^https:\/\//i.test(origin)) {
+      return respond({ error: "Set TOPCUZ_APP_ORIGIN to the HTTPS address of the live staff website." }, 500);
+    }
+
+    const { data: invitation, error: inviteError } = await admin.auth.admin.inviteUserByEmail(email, {
+      data: { display_name: displayName },
+      redirectTo: `${origin}/set-password.html`,
+    });
+    if (inviteError || !invitation.user) {
+      console.error("Supabase staff invitation failed:", inviteError);
+      return respond({
+        error: inviteError?.message?.toLowerCase().includes("already") 
+          ? "This email already has a Supabase account. Ask an owner to review and provision it."
+          : "Supabase could not send the invitation. Check the email provider and Auth settings.",
+      }, 400);
+    }
+
+    const invitedUserId = invitation.user.id;
+    const { error: insertProfileError } = await admin.from("staff_profiles").insert({
+      user_id: invitedUserId,
+      display_name: displayName,
+      is_active: true,
+    });
+    if (insertProfileError) {
+      console.error("Could not create invited staff profile:", insertProfileError);
+      await admin.auth.admin.deleteUser(invitedUserId);
+      return respond({ error: "The invitation could not be completed. No staff account was retained." }, 500);
+    }
+
+    const { error: insertRoleError } = await admin.from("staff_roles").insert({
+      user_id: invitedUserId,
+      role,
+      assigned_by: caller.id,
+    });
+    if (insertRoleError) {
+      console.error("Could not assign invited staff role:", insertRoleError);
+      await admin.from("staff_profiles").delete().eq("user_id", invitedUserId);
+      await admin.auth.admin.deleteUser(invitedUserId);
+      return respond({ error: "The invitation could not be completed. No staff account was retained." }, 500);
+    }
+
+    const { error: auditError } = await admin.from("pos_audit").insert({
+      action: "staff_invited",
+      detail: {
+        invited_user_id: invitedUserId,
+        display_name: displayName,
+        email,
+        role,
+      },
+      actor_id: caller.id,
+      actor_name: callerProfile.display_name,
+    });
+    if (auditError) {
+      console.error("Could not audit staff invitation:", auditError);
+      await admin.from("staff_roles").delete().eq("user_id", invitedUserId);
+      await admin.from("staff_profiles").delete().eq("user_id", invitedUserId);
+      await admin.auth.admin.deleteUser(invitedUserId);
+      return respond({ error: "The invitation could not be completed because its audit record failed." }, 500);
+    }
+
+    return respond({
+      message: "Staff invitation sent. The invitee must use the email link to set a password before signing in.",
+      user_id: invitedUserId,
+      role,
+    }, 200);
+  } catch (error) {
+    console.error("Unexpected staff invitation error:", error);
+    return respond({ error: "The staff invitation could not be completed. Please try again." }, 500);
+  }
 });
