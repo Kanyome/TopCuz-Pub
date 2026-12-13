@@ -1,6 +1,6 @@
 # TopCuz Pub — Point of Sale & Management
 
-A mobile-friendly static web application backed by Supabase. The site has no build step and is prepared for Cloudflare Pages.
+A mobile-friendly static web application backed by Supabase. The application is served by a Cloudflare Worker using Workers Static Assets; it has no frontend build step.
 
 ## Application pages
 - `index.html` — branded splash page.
@@ -15,8 +15,7 @@ Project: `https://patemxbffkquryeehpfx.supabase.co`
 The browser uses the project's publishable key only. Never put a Supabase service-role or secret key in frontend code. RLS and database RPCs enforce access and transaction rules; client-side role checks are only for navigation and display.
 
 ## Staff onboarding
-Do not enable public sign-up. Once the system has passed acceptance testing, each staff member registers once through the approved onboarding process. A manager/owner must assign the role in the database after verifying the staff identity. Staff must never be allowed to assign or elevate their own role.
-
+Do not enable public sign-up. Once the system has passed acceptance testing, each staff member is invited once through the approved onboarding process and sets their password from the emailed link. Password recovery uses the same email address. Staff cannot create their own profiles or assign/elevate their own roles.
 
 ## Operational controls
 - Inventory tracking is opt-in per menu item. Managers set opening quantity and low-stock threshold; completed sales deduct tracked stock in the same database transaction. Insufficient stock blocks the sale. Existing menu items remain untracked until opening counts are entered.
@@ -27,24 +26,34 @@ Do not enable public sign-up. Once the system has passed acceptance testing, eac
 ## Database migration source
 The live project currently contains a migration history. The most recent operational migrations are mirrored under `supabase/migrations/`. Earlier baseline security/schema migrations still need to be exported and committed before a clean-room database rebuild can be considered reproducible. Do not apply the latest files to a fresh project without first restoring that baseline migration set.
 
-## Deploy preview safely
-1. Connect this private GitHub repository to Cloudflare Pages.
-2. Set the production branch to `main`.
-3. For the development preview, use the `development` branch / its preview deployment.
-4. Framework preset: None. Build command: leave empty. Build output directory: `/`.
-5. Do not merge `development` into `main` or promote a preview until the owner approves the tested release.
+## Cloudflare Workers deployment
 
+This repository is configured as an **assets-only Cloudflare Worker**. The Wrangler configuration serves the root-level HTML and JavaScript files directly; no Vite, React, npm build, or Worker entry-point script is required.
+
+- Worker name: `topcuz-pub`
+- Static asset directory: repository root (`.`)
+- Wrangler config: `wrangler.jsonc`
+- Asset exclusions: `.assetsignore` keeps README/docs, Supabase migrations/functions, and repository/configuration files out of the public asset bundle.
+- Build command: leave empty (there is no build step).
+- Deploy command: `npx wrangler deploy`
+- Local preview (only when intentionally testing locally): `npx wrangler dev`
+
+**Do not use `npx wrangler preview` as the deploy command.** It is not the production deployment command and was the cause of the missing `previews` configuration error.
+
+Cloudflare dashboard settings should target the `main` branch for production and `development` for preview/testing where the Cloudflare project supports branch-specific deployments. Do not merge `development` into `main` or deploy/promote a production version until the owner approves the tested release. The configuration commit alone does not deploy or change the live Worker.
 
 ## Release gates still open
-- Complete a clean-room migration export: the original baseline schema/security migration source files are not yet mirrored in this repository.
-- Build and verify invite-only, one-time staff registration. Keep public self-sign-up disabled until owner approval.
+- Complete a clean-room migration export: the original baseline security/schema migration source files are not yet mirrored in this repository.
+- Configure and verify invite-only staff onboarding, Auth redirect URLs, SMTP, and password recovery before staff activation. Keep public self-sign-up disabled.
 - Run authenticated cashier and manager acceptance tests; there are currently no staff auth accounts in this project.
 - Confirm opening stock quantities before enabling stock tracking on any live menu item.
 - Agree and implement audited void/refund, purchase receiving, supplier and expense workflows before relying on those functions for accounting.
 - EFT/Card currently records a payment reference and private receipt; it is not a connected bank/card gateway. Wallet or gateway activation requires the provider's merchant integration and credentials.
-- Configure a Cloudflare Pages development preview and test the final domain/auth redirect settings before production.
+- Verify the Cloudflare development preview and final domain/auth redirect settings before production.
 
 ## Acceptance checks before launch
+- Confirm the Worker serves `/`, `/login.html`, `/pos.html`, `/dashboard.html`, `/set-password.html`, and `/auth.js`.
+- Confirm unknown paths return 404 rather than silently serving the splash page.
 - Sign in as cashier and confirm access is limited to POS.
 - Sign in as manager/owner and confirm access to management dashboard.
 - Confirm unauthenticated and inactive users cannot access protected data or RPCs.

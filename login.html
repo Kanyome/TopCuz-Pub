@@ -7,18 +7,30 @@
 .brand{font:700 38px Georgia,serif;letter-spacing:.12em;color:var(--gold);text-align:center}.sub{font-size:11px;letter-spacing:.5em;text-align:center;color:var(--muted);margin:5px 0 30px}
 h1{font-size:21px;text-align:center;margin:0 0 8px}.hint{text-align:center;color:var(--muted);font-size:13px;margin:0 0 25px}
 label{display:block;font-size:12px;color:var(--muted);margin:14px 0 7px}input{width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);background:#130e0a;color:white;font-size:16px;outline:none}input:focus{border-color:var(--gold)}
-button{width:100%;padding:14px;border:0;border-radius:12px;background:linear-gradient(135deg,#f5d69f,#c88b45);color:#24170c;font-weight:800;font-size:15px;margin-top:20px;cursor:pointer}button:disabled{opacity:.55;cursor:wait}
+button{width:100%;padding:14px;border:0;border-radius:12px;background:linear-gradient(135deg,#f5d69f,#c88b45);color:#24170c;font-weight:800;font-size:15px;margin-top:20px;cursor:pointer}button:disabled{opacity:.55;cursor:wait}.secondary{background:transparent;border:1px solid var(--line);color:var(--gold);margin-top:10px}
 .msg{min-height:22px;margin-top:14px;font-size:13px;color:#ffb4a9;text-align:center}.foot{text-align:center;color:var(--muted);font-size:11px;margin-top:25px}
 </style></head><body><main class="card"><div class="brand">TOPCUZ</div><div class="sub">PUB</div><h1>Staff sign in</h1><p class="hint">Secure access for authorised team members</p>
 <form id="loginForm"><label for="email">Staff email</label><input id="email" type="email" autocomplete="username" required placeholder="you@example.com"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required placeholder="Your password"><button id="submit" type="submit">Sign in securely</button></form>
-<div class="msg" id="message" role="status" aria-live="polite"></div><div class="foot">Staff accounts are provisioned for launch. Self-registration is currently closed.</div></main>
+<button class="secondary" id="forgot" type="button">Forgot password? Email me a reset link</button>
+<div class="msg" id="message" role="status" aria-live="polite"></div><div class="foot">Staff profiles and roles are assigned by management. Public registration is closed.</div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./auth.js"></script>
 <script>
-const form=document.getElementById("loginForm"),btn=document.getElementById("submit"),msg=document.getElementById("message");
+const form=document.getElementById("loginForm"),btn=document.getElementById("submit"),msg=document.getElementById("message"),forgot=document.getElementById("forgot");
 (async()=>{try{const s=await topcuzGetStaff();location.replace(s.role==="cashier"?"./pos.html":"./dashboard.html")}catch(_){}})();
 form.addEventListener("submit",async e=>{e.preventDefault();btn.disabled=true;btn.textContent="Signing in…";msg.textContent="";
 try{const {error}=await topcuzClient.auth.signInWithPassword({email:document.getElementById("email").value.trim(),password:document.getElementById("password").value});if(error)throw error;
 const staff=await topcuzGetStaff();location.replace(staff.role==="cashier"?"./pos.html":"./dashboard.html");
 }catch(err){await topcuzClient.auth.signOut();msg.textContent=err.message||"Unable to sign in. Check your details or contact the manager."}
 finally{btn.disabled=false;btn.textContent="Sign in securely"}});
+forgot.addEventListener("click",async()=>{
+ const email=document.getElementById("email").value.trim();
+ if(!email){msg.textContent="Enter your staff email address first.";document.getElementById("email").focus();return;}
+ forgot.disabled=true;forgot.textContent="Sending reset link…";msg.textContent="";
+ try{
+  const {error}=await topcuzClient.auth.resetPasswordForEmail(email,{redirectTo:location.origin+"/set-password.html"});
+  if(error)throw error;
+  msg.style.color="#b9e6b9";msg.textContent="If this email belongs to an active staff account, a password-reset link will be sent. Check your inbox and spam folder.";
+ }catch(error){msg.style.color="#ffb4a9";msg.textContent="Could not request a reset link right now. Please try again or contact management.";}
+ finally{forgot.disabled=false;forgot.textContent="Forgot password? Email me a reset link";}
+});
 </script></body></html>
