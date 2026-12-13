@@ -1,9 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a0a0a"><title>TopCuz Pub | Staff sign in</title>
 <style>
-:root{color-scheme:dark;--gold:#e6b866;--gold2:#b98532;--white:#fbf8f2;--muted:#a9a196;--bg:#070707}
+:root{color-scheme:dark;--gold:#e6b866;--white:#fbf8f2;--muted:#a9a196}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
 body{margin:0;min-height:100dvh;overflow-x:hidden;background:radial-gradient(ellipse 80% 55% at 50% 0%,#2a2014 0%,#0d0b09 55%,#050505 100%);font-family:Inter,system-ui,Segoe UI,sans-serif;color:var(--white)}
 body::before,body::after{content:"";position:fixed;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:0}
 body::before{width:340px;height:340px;background:#e6b86633;top:-120px;left:-80px}
@@ -12,29 +11,27 @@ body::after{width:300px;height:300px;background:#e6b86622;bottom:-100px;right:-6
 .brand{text-align:center}
 .brand b{display:block;font:700 26px Georgia,serif;letter-spacing:.28em;color:var(--gold);text-indent:.28em}
 .brand span{font-size:10px;letter-spacing:.6em;color:var(--muted);text-indent:.6em;display:block;margin-top:2px}
-.stage{position:relative;flex:1;min-height:300px;display:flex;flex-direction:column}
-.intro{text-align:center;margin:22px 0 4px;position:relative;z-index:3}
+.stage{position:relative;display:flex;flex-direction:column;flex:1}
+.intro{text-align:center;margin:22px 0 4px}
 .intro h1{margin:0;font:600 clamp(26px,6vw,44px)/1.1 Georgia,serif;background:linear-gradient(180deg,#fff,#e6b866);-webkit-background-clip:text;background-clip:text;color:transparent}
 .intro p{margin:10px 0 0;color:var(--muted);font-size:clamp(15px,3.4vw,18px)}
-.crew{position:relative;flex:1;min-height:250px;margin-top:6px}
+.crew{position:relative;height:250px;margin-top:6px}
 .floor{position:absolute;left:4%;right:4%;bottom:6px;height:38px;border-radius:50%;background:radial-gradient(ellipse,#e6b86633,transparent 70%)}
 .char{position:absolute;bottom:14px;left:0;width:clamp(78px,21vw,150px);transform-origin:50% 100%;will-change:transform}
 .char svg{width:100%;height:auto;display:block;overflow:visible}
-.char .tag{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);white-space:nowrap;opacity:.85}
-.sway{animation:sway 5s ease-in-out infinite;transform-origin:50% 100%}
+.char .tag{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);white-space:nowrap;opacity:.85}
+.sway{animation:sway 5s ease-in-out var(--d,0s) infinite;transform-origin:50% 100%}
 .breathe{animation:breathe 3.6s ease-in-out infinite;transform-origin:60px 150px}
-.blink{animation:blink 5s infinite;transform-box:fill-box;transform-origin:center}
-.char:nth-child(2) .sway{animation-delay:-1.3s}.char:nth-child(3) .sway{animation-delay:-2.6s}.char:nth-child(4) .sway{animation-delay:-3.8s}
-.char:nth-child(2) .blink{animation-delay:-1.7s}.char:nth-child(3) .blink{animation-delay:-3.1s}.char:nth-child(4) .blink{animation-delay:-.6s}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 5.5s var(--d,0s) infinite}
 @keyframes sway{0%,100%{transform:rotate(-1.4deg)}50%{transform:rotate(1.4deg)}}
 @keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.025,1.03)}}
 @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
 .roles{display:flex;gap:12px;justify-content:center;padding:14px 0 6px;position:relative;z-index:4}
-.roles button{flex:1;max-width:220px;min-height:56px;border-radius:16px;font-weight:700;font-size:16px;font-family:inherit;cursor:pointer;color:var(--white);border:1px solid #e6b86655;background:rgba(255,255,255,.06);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:transform .2s,background .2s,border-color .2s;letter-spacing:.04em}
+.roles button{flex:1;max-width:220px;min-height:56px;border-radius:16px;font-weight:700;font-size:16px;font-family:inherit;cursor:pointer;color:var(--white);border:1px solid #e6b86655;background:rgba(255,255,255,.06);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:transform .2s,border-color .2s;letter-spacing:.04em}
 .roles button.primary{background:linear-gradient(135deg,#f3d49a,#c08a3a);color:#1b1206;border:0}
 .roles button:hover{transform:translateY(-2px);border-color:var(--gold)}
 .roles button:active{transform:scale(.97)}
-.panel{position:absolute;z-index:5;left:0;right:0;bottom:0;visibility:hidden;display:flex;flex-direction:column;gap:12px}
+.panel{position:relative;display:none;flex-direction:column;gap:12px;margin-top:8px;z-index:5}
 .glass{border:1px solid #e6b86640;border-radius:24px;background:linear-gradient(145deg,rgba(255,255,255,.1),rgba(255,255,255,.03));backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);box-shadow:0 24px 70px #000a,inset 0 1px 0 #ffffff22}
 .card{padding:22px}
 .back{background:none;border:0;color:var(--gold);font-weight:600;font-size:14px;font-family:inherit;cursor:pointer;padding:8px 0;min-height:40px;margin-bottom:4px}
@@ -47,7 +44,7 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #e6b86633}
 .btn:disabled{opacity:.55;cursor:wait}
 .link{display:block;width:100%;min-height:44px;margin-top:8px;background:none;border:1px solid #ffffff22;border-radius:12px;color:var(--white);font-weight:600;font-size:14px;font-family:inherit;cursor:pointer}
 .msg{min-height:20px;margin-top:12px;font-size:13px;color:#ffb4a9;text-align:center}.msg.ok{color:#b9e8b0}
-.preview{padding:14px;font-size:12px;color:var(--muted)}
+.preview{display:none;padding:14px;font-size:12px;color:var(--muted)}
 .preview h3{margin:0 0 10px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
 .pv{display:none;gap:8px}.pv.on{display:grid}
 .pv.m{grid-template-columns:1fr 1fr}
@@ -61,12 +58,14 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #e6b86633}
 .cart div{display:flex;justify-content:space-between;color:var(--white)}
 .cart em{font-style:normal;text-align:center;padding:9px;border-radius:10px;background:linear-gradient(135deg,#f5d69f,#c28638);color:#1b1206;font-weight:800}
 .foot{text-align:center;color:#6f685e;font-size:11px;margin-top:10px}
-@media(min-width:820px){
- .panel{left:auto;right:0;bottom:50%;transform:translateY(50%);width:420px}
+@media(min-width:1000px){
+ .crew{height:380px}
+ .panel{position:absolute;top:0;bottom:0;right:0;width:420px;justify-content:center;pointer-events:none;margin-top:0}
  .panel.left{left:0;right:auto}
+ .panel>*{pointer-events:auto}
+ .preview{display:block}
 }
-@media(max-width:819px){.panel .preview{display:none}}
-@media(prefers-reduced-motion:reduce){.sway,.breathe,.blink{animation:none}}
+@media(prefers-reduced-motion:reduce){.sway,.breathe,.eye{animation:none}}
 </style></head><body>
 <div class="app">
 <header class="brand"><b>TOPCUZ</b><span>PUB</span></header>
@@ -75,7 +74,7 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #e6b86633}
  <div class="crew" id="crew" aria-hidden="true"><div class="floor"></div></div>
  <div class="roles" id="roles"><button class="primary" data-role="manager" type="button">Manager</button><button data-role="cashier" type="button">Cashier</button></div>
 
- <aside class="panel" id="panel" aria-live="polite">
+ <aside class="panel" id="panel">
   <div class="glass card">
    <button class="back" id="back" type="button">← Change Role</button>
    <h2 id="title">Manager Dashboard Login</h2>
@@ -97,8 +96,7 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #e6b86633}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./auth.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script>
-// ---- Characters ----
-const eyes=(y)=>`<g class="blink"><ellipse cx="51" cy="${y}" rx="2.6" ry="3.2" fill="#1a1208"/><ellipse cx="69" cy="${y}" rx="2.6" ry="3.2" fill="#1a1208"/></g><path d="M54 ${y+11}q6 5 12 0" stroke="#7a3b2a" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+const eyes=y=>`<ellipse class="eye" cx="51" cy="${y}" rx="2.6" ry="3.2" fill="#1a1208"/><ellipse class="eye" cx="69" cy="${y}" rx="2.6" ry="3.2" fill="#1a1208"/><path d="M54 ${y+11}q6 5 12 0" stroke="#7a3b2a" stroke-width="2" fill="none" stroke-linecap="round"/>`;
 function figure({skin,hair,hairStyle,suit,accent,prop,skirt}){
  const hairBack=hairStyle==="long"?`<path d="M36 52q-4 40 8 52h32q12-12 8-52z" fill="${hair}"/>`:"";
  const hairTop=hairStyle==="long"?`<path d="M38 50q2-24 22-24t22 24q-14-8-22-8t-22 8z" fill="${hair}"/>`:hairStyle==="cap"?`<path d="M38 48q2-22 22-22t22 22z" fill="#111"/><rect x="36" y="46" width="48" height="5" rx="2.5" fill="${accent}"/>`:`<path d="M38 50q0-24 22-24t22 24q-8-10-22-10t-22 10z" fill="${hair}"/>`;
@@ -110,7 +108,7 @@ function figure({skin,hair,hairStyle,suit,accent,prop,skirt}){
  <circle cx="60" cy="56" r="22" fill="${skin}"/>${hairTop}${eyes(57)}</g>
  ${prop}</g></svg>`}
 const props={
- manager:`<path d="M92 104l8 40" stroke="#1a1a1a" stroke-width="12" stroke-linecap="round"/><rect x="62" y="108" width="36" height="46" rx="4" fill="#111" stroke="${"#e6b866"}" stroke-width="2" transform="rotate(-8 80 130)"/><rect x="66" y="113" width="28" height="36" rx="2" fill="#e6b86655" transform="rotate(-8 80 130)"/><path d="M70 130h20M70 138h14" stroke="#e6b866" stroke-width="2" transform="rotate(-8 80 130)"/><path d="M30 104l-4 44" stroke="#1a1a1a" stroke-width="12" stroke-linecap="round"/>`,
+ manager:`<path d="M92 104l8 40" stroke="#1a1a1a" stroke-width="12" stroke-linecap="round"/><rect x="62" y="108" width="36" height="46" rx="4" fill="#111" stroke="#e6b866" stroke-width="2" transform="rotate(-8 80 130)"/><rect x="66" y="113" width="28" height="36" rx="2" fill="#e6b86655" transform="rotate(-8 80 130)"/><path d="M70 130h20M70 138h14" stroke="#e6b866" stroke-width="2" transform="rotate(-8 80 130)"/><path d="M30 104l-4 44" stroke="#1a1a1a" stroke-width="12" stroke-linecap="round"/>`,
  cashier:`<path d="M30 104l6 44M90 104l-6 44" stroke="#1a1a1a" stroke-width="12" stroke-linecap="round"/><path d="M34 150h52l-6-24H40z" fill="#222" stroke="#e6b866" stroke-width="2"/><rect x="44" y="108" width="32" height="20" rx="3" fill="#0d0d0d" stroke="#e6b866" stroke-width="2"/><rect x="48" y="112" width="24" height="10" fill="#e6b86688"/>`,
  waitress:`<path d="M30 104l-4 44" stroke="#1a1a1a" stroke-width="12" stroke-linecap="round"/><path d="M90 104l12 -26" stroke="#1a1a1a" stroke-width="12" stroke-linecap="round"/><ellipse cx="102" cy="72" rx="26" ry="5" fill="#e6b866"/><rect x="98" y="52" width="9" height="19" rx="2" fill="#fbf8f2" opacity=".85"/><circle cx="116" cy="62" r="7" fill="#c0392b"/><circle cx="116" cy="62" r="3" fill="#e6b866"/>`,
  bartender:`<path d="M30 104l-4 44" stroke="#1a1a1a" stroke-width="12" stroke-linecap="round"/><path d="M90 104l8 -24" stroke="#1a1a1a" stroke-width="12" stroke-linecap="round"/><g transform="rotate(14 100 66)"><rect x="92" y="38" width="16" height="10" rx="3" fill="#e6b866"/><path d="M90 48h20l-3 38H93z" fill="#cfcfcf" stroke="#e6b866" stroke-width="1.5"/><rect x="95" y="30" width="10" height="9" rx="3" fill="#e6b866"/></g>`
@@ -121,70 +119,108 @@ const crewData=[
  {id:"waitress",label:"Waitress",skin:"#f0c7a0",hair:"#4a2a14",hairStyle:"long",suit:"#222",accent:"#e6b866",prop:props.waitress,skirt:true},
  {id:"bartender",label:"Bartender",skin:"#c68b62",hair:"#222",hairStyle:"cap",suit:"#0f0f0f",accent:"#e6b866",prop:props.bartender}
 ];
-const crew=document.getElementById("crew"),els={};
-crewData.forEach(c=>{const d=document.createElement("div");d.className="char";d.dataset.id=c.id;d.innerHTML=figure(c)+`<span class="tag">${c.label}</span>`;crew.appendChild(d);els[c.id]=d});
-
-// ---- Layout / animation ----
 const $=id=>document.getElementById(id);
-const panel=$("panel"),roles=$("roles"),intro=$("intro");
-const home=[.14,.38,.62,.86];
-let current=null;
-const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
-const D=reduce?0:.45;
-const desktop=()=>matchMedia("(min-width:820px)").matches;
-function charW(){return els.manager.offsetWidth}
-function homeX(i){return crew.clientWidth*home[i]-charW()/2}
-function layoutHome(animate){
- crewData.forEach((c,i)=>{const props={x:homeX(i),y:0,scale:1,opacity:1,zIndex:1};animate?gsap.to(els[c.id],{...props,duration:D,ease:"power3.out"}):gsap.set(els[c.id],props)});
+const crew=$("crew"),panel=$("panel"),roles=$("roles"),intro=$("intro"),email=$("email");
+const els={};
+crewData.forEach((c,i)=>{
+ const d=document.createElement("div");
+ d.className="char";d.dataset.id=c.id;d.style.setProperty("--d",`${(-i*1.4).toFixed(1)}s`);
+ d.innerHTML=figure(c)+`<span class="tag">${c.label}</span>`;
+ crew.appendChild(d);els[c.id]=d;
+});
+
+const copy={
+ manager:{title:"Manager Dashboard Login",hint:"Sales, stock and staff — all in one place",pv:"Dashboard preview"},
+ cashier:{title:"Cashier POS Login",hint:"Open your till and start serving",pv:"POS preview"}
+};
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const T=reduce?0:.45;
+const desktop=()=>matchMedia("(min-width:1000px)").matches;
+const homeSlots=[.14,.38,.62,.86];
+const sideSlots=[[.08,.22],[.78,.92]];
+let current=null,timeline=null;
+
+function poses(role){
+ const W=crew.clientWidth,cw=els.manager.offsetWidth,out={};
+ if(!role){
+  crewData.forEach((c,i)=>out[c.id]={x:W*homeSlots[i]-cw/2,scale:1,opacity:1});
+  return out;
+ }
+ const others=crewData.filter(c=>c.id!==role),n=others.length;
+ if(desktop()){
+  const cardOnRight=role==="manager",free=W-420,sw=cw*.55,step=sw*1.05;
+  const selCx=cardOnRight?free*.7:W-free*.7;
+  out[role]={x:selCx-cw*1.2/2,scale:1.2,opacity:1};
+  others.forEach((c,k)=>{
+   const edge=sw/2+8+k*step,cx=cardOnRight?edge:W-edge;
+   out[c.id]={x:cx-cw/2,scale:.55,opacity:.45};
+  });
+ }else{
+  const leftN=Math.ceil(n/2);
+  out[role]={x:W/2-cw/2,scale:1.12,opacity:1};
+  others.forEach((c,k)=>{
+   const f=k<leftN?sideSlots[0][k]:sideSlots[1][k-leftN];
+   out[c.id]={x:W*f-cw/2,scale:.62,opacity:.4};
+  });
+ }
+ return out;
 }
-function layoutFocus(role,animate){
- const W=crew.clientWidth,d=desktop(),cardOnRight=role==="manager";
- const others=crewData.filter(c=>c.id!==role);
- crewData.forEach(c=>{
-  let props;
-  if(c.id===role){
-   const cx=d?(cardOnRight?W*.28:W*.72):W*.5;
-   props={x:cx-charW()/2,y:d?0:0,scale:d?1.3:1.1,opacity:1,zIndex:3};
-  }else{
-   const k=others.indexOf(c),n=others.length;
-   const spanStart=d?(cardOnRight?.56:.04):.06,spanEnd=d?(cardOnRight?.62:.1):.94;
-   const cx=d?W*(cardOnRight?.62:.1)+k*(W*.07)*(cardOnRight?1:1):W*(spanStart+(spanEnd-spanStart)*(k/(n-1)));
-   props={x:cx-charW()/2,y:0,scale:.62,opacity:d?.5:.35,zIndex:1};
-  }
-  animate?gsap.to(els[c.id],{...props,duration:D,ease:"power3.out"}):gsap.set(els[c.id],props);
+
+function placeCrew(){
+ const p=poses(current);
+ crewData.forEach(c=>gsap.set(els[c.id],p[c.id]));
+}
+
+function buildShow(role){
+ const p=poses(role),others=crewData.filter(c=>c.id!==role),fromLeft=role==="cashier";
+ const tl=gsap.timeline({
+  paused:true,
+  onReverseStart:()=>{roles.style.display="flex";intro.style.display="block"},
+  onReverseComplete:()=>{panel.style.display="none"}
  });
+ crewData.forEach(c=>{
+  const isSel=c.id===role;
+  const delay=isSel?0:others.indexOf(c)*.05;
+  tl.to(els[c.id],{...p[c.id],duration:T*1.1,ease:isSel?"back.out(1.5)":"power3.inOut",overwrite:"auto"},delay);
+ });
+ tl.to(els[role],{y:-8,duration:T*.4,ease:"sine.out",yoyo:true,repeat:1},T*.6);
+ tl.to([intro,roles],{autoAlpha:0,y:-12,duration:T*.6,ease:"power2.in"},0);
+ tl.call(()=>{roles.style.display="none";intro.style.display="none"},null,T*.6);
+ tl.call(()=>{panel.style.display="flex"},null,T*.4);
+ tl.fromTo(panel,{autoAlpha:0,x:fromLeft?-60:60,y:desktop()?0:24},{autoAlpha:1,x:0,y:0,duration:T,ease:"power3.out"},T*.4);
+ tl.from("#title",{y:8,autoAlpha:0,duration:T*.6,ease:"power2.out"},T*.8);
+ tl.from(`#preview .pv.on > *`,{y:14,autoAlpha:0,stagger:.05,duration:T*.8,ease:"power2.out"},T*.8);
+ if(desktop())tl.call(()=>email.focus({preventScroll:true}),null,T*1.2);
+ return tl;
 }
-const copy={manager:{title:"Manager Dashboard Login",hint:"Sales, stock and staff — all in one place",pv:"Dashboard preview"},cashier:{title:"Cashier POS Login",hint:"Open your till and start serving",pv:"POS preview"}};
 
 function select(role){
- if(current)return;current=role;
- const c=copy[role];$("title").textContent=c.title;$("hint").textContent=c.hint;$("pvTitle").textContent=c.pv;
- $("pvM").classList.toggle("on",role==="manager");$("pvC").classList.toggle("on",role==="cashier");
+ if(current||timeline?.isActive())return;
+ current=role;
+ const c=copy[role];
+ $("title").textContent=c.title;$("hint").textContent=c.hint;$("pvTitle").textContent=c.pv;
+ $("pvM").classList.toggle("on",role==="manager");
+ $("pvC").classList.toggle("on",role==="cashier");
+ panel.classList.toggle("left",role==="cashier");
  $("message").textContent="";$("message").className="msg";
- const fromLeft=role==="cashier";
- panel.classList.toggle("left",fromLeft);
- layoutFocus(role,true);
- gsap.to([roles,intro],{opacity:0,y:-10,duration:D*.7,onComplete:()=>{roles.style.display="none";}});
- const dist=desktop()?(fromLeft?-120:120):0,ydist=desktop()?0:140;
- gsap.set(panel,{visibility:"visible",x:dist,y:ydist,opacity:0});
- gsap.to(panel,{x:0,y:0,opacity:1,duration:D,delay:D*.4,ease:"power3.out",onComplete:()=>$("email").focus({preventScroll:true})});
- gsap.fromTo(els[role],{rotation:0},{rotation:0,duration:D});
+ timeline=buildShow(role);
+ timeline.play();
 }
+
 function back(){
  if(!current)return;
- const fromLeft=current==="cashier",dist=desktop()?(fromLeft?-120:120):0,ydist=desktop()?0:140;
- gsap.to(panel,{x:dist,y:ydist,opacity:0,duration:D*.8,ease:"power2.in",onComplete:()=>{panel.style.visibility="hidden"}});
- layoutHome(true);
- roles.style.display="flex";
- gsap.to([intro,roles],{opacity:1,y:0,duration:D,delay:D*.5});
  current=null;
+ timeline.reverse();
 }
+
 document.querySelectorAll("[data-role]").forEach(b=>b.addEventListener("click",()=>select(b.dataset.role)));
 $("back").addEventListener("click",back);
 addEventListener("keydown",e=>{if(e.key==="Escape")back()});
-addEventListener("resize",()=>current?layoutFocus(current,false):layoutHome(false));
-function init(){layoutHome(false);gsap.from(".char",{y:30,opacity:0,duration:.6,stagger:.1,ease:"power2.out"});gsap.from([intro,roles],{opacity:0,y:12,duration:.6,delay:.3,stagger:.1})}
-if(window.gsap)init();else{window.gsap={to:(t,v)=>{const o=Object.assign({},v);return o},set:()=>{},from:()=>{},fromTo:()=>{}};}
+addEventListener("resize",()=>{if(!timeline?.isActive())placeCrew()});
+
+placeCrew();
+gsap.from(".char",{y:30,autoAlpha:0,duration:T*1.4,stagger:.1,ease:"power2.out"});
+gsap.from([intro,roles],{autoAlpha:0,y:12,duration:T*1.3,stagger:.1,delay:.2});
 
 // ---- Auth (unchanged behaviour) ----
 const form=$("loginForm"),btn=$("submit"),msg=$("message");
@@ -192,15 +228,15 @@ const say=(t,ok)=>{msg.textContent=t;msg.className="msg"+(ok?" ok":"")};
 (async()=>{try{const s=await topcuzGetStaff();location.replace(s.role==="cashier"?"./pos.html":"./dashboard.html")}catch(_){}})();
 form.addEventListener("submit",async e=>{e.preventDefault();btn.disabled=true;btn.textContent="Signing in…";say("");
  try{
-  const {error}=await topcuzClient.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;
+  const {error}=await topcuzClient.auth.signInWithPassword({email:email.value.trim(),password:$("password").value});if(error)throw error;
   const staff=await topcuzGetStaff();
   if(current==="manager"&&!["manager","owner"].includes(staff.role))throw new Error("This account does not have manager access. Choose Cashier instead.");
   location.replace(staff.role==="cashier"?"./pos.html":"./dashboard.html");
  }catch(err){await topcuzClient.auth.signOut();say(err.message||"Unable to sign in. Check your details or contact the manager.")}
  finally{btn.disabled=false;btn.textContent="Sign In"}});
 $("forgot").addEventListener("click",async()=>{
- const email=$("email").value.trim();
- if(!email){say("Enter your email above, then tap Forgot Password.");$("email").focus();return}
- const {error}=await topcuzClient.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+ const address=email.value.trim();
+ if(!address){say("Enter your email above, then tap Forgot Password.");email.focus();return}
+ const {error}=await topcuzClient.auth.resetPasswordForEmail(address,{redirectTo:location.origin+location.pathname});
  error?say(error.message):say("If that account exists, a reset link is on its way.",true)});
 </script></body></html>
