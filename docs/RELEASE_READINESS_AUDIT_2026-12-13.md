@@ -25,8 +25,8 @@ Scope: repository, Cloudflare Worker configuration, Supabase live metadata, RLS/
 - The current cash-up RPC counts opening float (N$500), cash sales, and cash drops.
 - Credit repayment currently has no payment-method field in the POS UI or database RPC. The cash-up calculation does not include credit repayments. If repayments are received in cash, the drawer expected amount will be understated by those repayments. Confirm the repayment tender policy before changing accounting logic.
 - The live business rules currently include 15% VAT and a 20% late credit adjustment after 15 days, applied once per credit record. These have been preserved.
-- At initial inspection, the repository had no `.github/workflows` directory and no automated test gate. This audit branch adds a static validation workflow; its run on commit `d8be85d` completed successfully. The workflow checks configuration and inline JavaScript syntax, not live database transactions.
-- None of the inspected repository branches had branch protection enabled.
+- At initial inspection, the repository had no `.github/workflows` directory and no automated test gate. This audit branch adds a static validation workflow; the latest run on commit `1ba4213` completed successfully. A first version of the new email-regex regression assertion failed on the development merge; the corrected assertion is staged in draft PR #10. The workflow checks configuration and inline JavaScript syntax, not live database transactions.
+- None of the inspected repository branches had branch protection enabled. The production `main` branch SHA remained unchanged during this audit.
 - PR #6 merged into `development` without the later `previews: {}` fix. The development branch therefore lacked the preview configuration at audit time; this audit branch restores it.
 - The manager dashboard had an incorrectly double-escaped email regex that rejected ordinary valid addresses such as `staff@example.com`. This was corrected on the audit branch and a regression assertion was added to the static validation script.
 
@@ -38,6 +38,8 @@ Scope: repository, Cloudflare Worker configuration, Supabase live metadata, RLS/
 4. Fix the staff invitation email validation regex and add a regression assertion to the static validation script.
 5. Add this audit report so the remaining release blockers are explicit.
 
+The initial audit PR merged into `development` (not `main`). A follow-up draft PR #10 contains the corrected static-test assertion and updated audit findings; its latest GitHub Actions run passed. Do not merge the follow-up until reviewed.
+
 ## Required before launch
 
 ### Blockers
@@ -45,7 +47,7 @@ Scope: repository, Cloudflare Worker configuration, Supabase live metadata, RLS/
 - Resolve the cash-up/credit repayment accounting rule. Either record repayment tender type and count only cash repayments, or formally define all repayments as cash and include them in expected drawer cash. Add database tests for the chosen rule.
 - Run authenticated acceptance tests for cashier, manager, and owner roles in a safe test environment.
 - Verify staff-invite Edge Function deployment, required secrets, SMTP delivery, allowed redirect URLs, one-time invitation, password setup, and password recovery. Keep public sign-up disabled.
-- Verify the Cloudflare preview build and runtime routes on the preview URL before production promotion.
+- Verify the Cloudflare preview build and runtime routes on the preview URL before production promotion. Direct route probes from this audit environment failed at DNS resolution, so the live Worker could not be independently confirmed as up or down.
 
 ### Hardening
 - Enable branch protection/rules for `main`: require pull requests, require the static validation check, and restrict force pushes/deletion.
