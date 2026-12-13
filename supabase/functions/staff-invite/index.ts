@@ -23,7 +23,9 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return response(405, { error: "Method not allowed" });
 
-  if (Number(req.headers.get("content-length") || 0) > 8192) return response(413, { error: "Request is too large." });\n\n  const authorization = req.headers.get("Authorization") || "";
+  if (Number(req.headers.get("content-length") || 0) > 8192) return response(413, { error: "Request is too large." });
+
+  const authorization = req.headers.get("Authorization") || "";
   const token = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
   if (!token) return response(401, { error: "Sign in with an authorised staff account." });
 
