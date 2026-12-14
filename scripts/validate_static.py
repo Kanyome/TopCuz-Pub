@@ -9,7 +9,7 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGES = ("index.html", "login.html", "pos.html", "dashboard.html", "set-password.html")
+PAGES = ("index.html", "login.html", "pos.html", "dashboard.html", "set-password.html", "customer-menu.html")
 PROTECTED_PAGES = ("login.html", "pos.html", "dashboard.html", "set-password.html")
 
 class ScriptCollector(HTMLParser):
@@ -207,7 +207,7 @@ for page in PAGES:
         finally:
             temp_path.unlink(missing_ok=True)
 
-browser_files = [ROOT / "auth.js", ROOT / "management.js"] + [ROOT / page for page in PAGES]
+browser_files = [ROOT / "auth.js", ROOT / "management.js", ROOT / "product-photos.js"] + [ROOT / page for page in PAGES]
 management_script = ROOT / "management.js"
 if not management_script.is_file():
     fail("premium management command-centre script is missing")
