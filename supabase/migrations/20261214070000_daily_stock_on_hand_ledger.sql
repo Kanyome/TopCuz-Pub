@@ -163,7 +163,7 @@ grant execute on function public.record_inventory_purchase(integer,numeric,text,
 
 create or replace function private.snapshot_inventory_day()
 returns integer language plpgsql security definer set search_path = ''
-as $
+as $snapshot$
 declare v_day date := (now() at time zone 'Africa/Windhoek')::date; v_item record; v_count integer := 0;
 begin
  if auth.uid() is null or not private.has_staff_role(array['manager','owner']::text[]) then
@@ -175,11 +175,11 @@ begin
  end loop;
  return v_count;
 end;
-$;
+$snapshot$;
 create or replace function public.snapshot_inventory_day()
-returns integer language sql set search_path = '' as $
+returns integer language sql set search_path = '' as $snapshot$
  select private.snapshot_inventory_day();
-$;
+$snapshot$;
 revoke all on function private.snapshot_inventory_day() from public,anon;
 grant execute on function private.snapshot_inventory_day() to authenticated;
 revoke all on function public.snapshot_inventory_day() from public,anon;
