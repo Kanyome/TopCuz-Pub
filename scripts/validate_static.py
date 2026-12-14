@@ -207,7 +207,16 @@ for page in PAGES:
         finally:
             temp_path.unlink(missing_ok=True)
 
-browser_files = [ROOT / "auth.js"] + [ROOT / page for page in PAGES]
+browser_files = [ROOT / "auth.js", ROOT / "management.js"] + [ROOT / page for page in PAGES]
+management_script = ROOT / "management.js"
+if not management_script.is_file():
+    fail("premium management command-centre script is missing")
+management_check = subprocess.run(
+    ["node", "--check", str(management_script)],
+    capture_output=True, text=True, check=False
+)
+if management_check.returncode:
+    fail(f"management.js syntax error: {management_check.stderr}")
 dashboard_source = (ROOT / "dashboard.html").read_text(encoding="utf-8")
 email_regex = r"/^[^\s@]+@[^\s@]+\.[^\s@]+$/"
 if email_regex not in dashboard_source:
