@@ -43,17 +43,16 @@ declare v_stock numeric(12,2); v_opening numeric(12,2); v_sold_before numeric(12
 begin
   select stock_qty into v_stock from public.menu_items where id=p_item_id for update;
   if not found then raise exception 'Menu item not found'; end if;
+  select coalesce(sum((line->>'q')::numeric),0) into v_sold_before
+  from public.pos_sales s cross join lateral jsonb_array_elements(s.items) line
+  where (s.created_at at time zone 'Africa/Windhoek')::date=p_day
+    and (line->>'id')::integer=p_item_id
+    and (p_exclude_sale_id is null or s.id<>p_exclude_sale_id);
   select closing_qty into v_opening from public.inventory_daily_stock
    where item_id=p_item_id and business_date=p_day-1;
-  if v_opening is null then
-    select coalesce(sum((line->>'q')::numeric),0) into v_sold_before
-    from public.pos_sales s cross join lateral jsonb_array_elements(s.items) line
-    where (s.created_at at time zone 'Africa/Windhoek')::date=p_day
-      and (line->>'id')::integer=p_item_id\n      and (p_exclude_sale_id is null or s.id<>p_exclude_sale_id);
-    v_opening := v_stock + coalesce(v_sold_before,0);
-  end if;
-  insert into public.inventory_daily_stock(item_id,business_date,opening_qty,closing_qty)
-  values(p_item_id,p_day,v_opening,v_stock)
+  if v_opening is null then v_opening := v_stock + coalesce(v_sold_before,0); end if;
+  insert into public.inventory_daily_stock(item_id,business_date,opening_qty,sold_qty,closing_qty)
+  values(p_item_id,p_day,v_opening,coalesce(v_sold_before,0),v_stock)
   on conflict(item_id,business_date) do nothing;
 end;
 $$;
@@ -157,7 +156,8 @@ returns jsonb language sql set search_path = '' as $$
  select private.record_inventory_purchase($1,$2,$3,$4);
 $$;
 revoke all on function private.ensure_inventory_day(integer,date,uuid) from public,anon,authenticated;
-revoke all on function private.record_inventory_purchase(integer,numeric,text,text) from public,anon;\ngrant execute on function private.record_inventory_purchase(integer,numeric,text,text) to authenticated;
+revoke all on function private.record_inventory_purchase(integer,numeric,text,text) from public,anon;
+grant execute on function private.record_inventory_purchase(integer,numeric,text,text) to authenticated;
 revoke all on function public.record_inventory_purchase(integer,numeric,text,text) from public,anon;
 grant execute on function public.record_inventory_purchase(integer,numeric,text,text) to authenticated;
 
