@@ -36,7 +36,7 @@ drop policy if exists "managers read stock movements" on public.inventory_stock_
 create policy "managers read stock movements" on public.inventory_stock_movements
  for select to authenticated using (private.has_staff_role(array['manager','owner']::text[]));
 
-create or replace function private.ensure_inventory_day(p_item_id integer, p_day date)
+create or replace function private.ensure_inventory_day(p_item_id integer, p_day date, p_exclude_sale_id uuid default null)
 returns void language plpgsql security definer set search_path = ''
 as $$
 declare v_stock numeric(12,2); v_opening numeric(12,2); v_sold_before numeric(12,2);
@@ -49,7 +49,7 @@ begin
     select coalesce(sum((line->>'q')::numeric),0) into v_sold_before
     from public.pos_sales s cross join lateral jsonb_array_elements(s.items) line
     where (s.created_at at time zone 'Africa/Windhoek')::date=p_day
-      and (line->>'id')::integer=p_item_id;
+      and (line->>'id')::integer=p_item_id\n      and (p_exclude_sale_id is null or s.id<>p_exclude_sale_id);
     v_opening := v_stock + coalesce(v_sold_before,0);
   end if;
   insert into public.inventory_daily_stock(item_id,business_date,opening_qty,closing_qty)
@@ -102,7 +102,7 @@ begin
   select stock_qty,track_stock into v_stock,v_track from public.menu_items where id=v_item.item_id for update;
   if not found then raise exception 'Menu item % no longer exists',v_item.item_id; end if;
   if v_track then
-   perform private.ensure_inventory_day(v_item.item_id,v_day);
+   perform private.ensure_inventory_day(v_item.item_id,v_day,new.id);
    if v_stock < v_item.qty then raise exception 'Insufficient stock for menu item %. Available: %, requested: %',v_item.item_id,v_stock,v_item.qty; end if;
    update public.menu_items set stock_qty=stock_qty-v_item.qty,updated_at=now()
     where id=v_item.item_id returning stock_qty into v_stock;
@@ -156,7 +156,7 @@ create or replace function public.record_inventory_purchase(p_item_id integer,p_
 returns jsonb language sql set search_path = '' as $$
  select private.record_inventory_purchase($1,$2,$3,$4);
 $$;
-revoke all on function private.ensure_inventory_day(integer,date) from public,anon,authenticated;
-revoke all on function private.record_inventory_purchase(integer,numeric,text,text) from public,anon,authenticated;
+revoke all on function private.ensure_inventory_day(integer,date,uuid) from public,anon,authenticated;
+revoke all on function private.record_inventory_purchase(integer,numeric,text,text) from public,anon;\ngrant execute on function private.record_inventory_purchase(integer,numeric,text,text) to authenticated;
 revoke all on function public.record_inventory_purchase(integer,numeric,text,text) from public,anon;
 grant execute on function public.record_inventory_purchase(integer,numeric,text,text) to authenticated;
