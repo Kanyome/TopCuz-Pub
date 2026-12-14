@@ -36,13 +36,57 @@ class ScriptCollector(HTMLParser):
             self._script_attrs = None
             self._script_parts = []
 
+
+def strip_jsonc(text):
+    """Remove JSONC comments and trailing commas while preserving JSON strings."""
+    result = []
+    index = 0
+    in_string = False
+    escaped = False
+
+    while index < len(text):
+        char = text[index]
+        next_char = text[index + 1] if index + 1 < len(text) else ""
+
+        if in_string:
+            result.append(char)
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                in_string = False
+            index += 1
+            continue
+
+        if char == '"':
+            in_string = True
+            result.append(char)
+            index += 1
+        elif char == "/" and next_char == "/":
+            index += 2
+            while index < len(text) and text[index] not in "\r\n":
+                index += 1
+        elif char == "/" and next_char == "*":
+            index += 2
+            while index + 1 < len(text) and (text[index] != "*" or text[index + 1] != "/"):
+                index += 1
+            index += 2 if index + 1 < len(text) else 0
+        else:
+            result.append(char)
+            index += 1
+
+    without_comments = "".join(result)
+    return re.sub(r",(\s*[}\]])", r"\1", without_comments)
+
+
 def fail(message):
     print(f"FAIL: {message}", file=sys.stderr)
     raise SystemExit(1)
 
 config_path = ROOT / "wrangler.jsonc"
 try:
-    config = json.loads(config_path.read_text(encoding="utf-8"))
+    config = json.loads(strip_jsonc(config_path.read_text(encoding="utf-8")))
 except Exception as exc:
     fail(f"wrangler.jsonc must be valid JSON-compatible JSONC: {exc}")
 
