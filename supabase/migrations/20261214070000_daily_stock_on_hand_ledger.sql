@@ -160,3 +160,28 @@ revoke all on function private.ensure_inventory_day(integer,date,uuid) from publ
 revoke all on function private.record_inventory_purchase(integer,numeric,text,text) from public,anon;\ngrant execute on function private.record_inventory_purchase(integer,numeric,text,text) to authenticated;
 revoke all on function public.record_inventory_purchase(integer,numeric,text,text) from public,anon;
 grant execute on function public.record_inventory_purchase(integer,numeric,text,text) to authenticated;
+
+create or replace function private.snapshot_inventory_day()
+returns integer language plpgsql security definer set search_path = ''
+as $
+declare v_day date := (now() at time zone 'Africa/Windhoek')::date; v_item record; v_count integer := 0;
+begin
+ if auth.uid() is null or not private.has_staff_role(array['manager','owner']::text[]) then
+  raise exception 'Only managers and owners can create daily stock snapshots' using errcode='42501';
+ end if;
+ for v_item in select id from public.menu_items where track_stock=true order by id loop
+  perform private.ensure_inventory_day(v_item.id,v_day);
+  v_count := v_count + 1;
+ end loop;
+ return v_count;
+end;
+$;
+create or replace function public.snapshot_inventory_day()
+returns integer language sql set search_path = '' as $
+ select private.snapshot_inventory_day();
+$;
+revoke all on function private.snapshot_inventory_day() from public,anon;
+grant execute on function private.snapshot_inventory_day() to authenticated;
+revoke all on function public.snapshot_inventory_day() from public,anon;
+grant execute on function public.snapshot_inventory_day() to authenticated;
+
