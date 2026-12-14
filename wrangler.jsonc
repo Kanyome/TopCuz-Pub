@@ -3,6 +3,7 @@
   "compatibility_date": "2026-12-13",
   "assets": {
     "directory": ".",
+    // Wrangler 4 requires one of its explicit trailing-slash handling modes.
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "none"
   },
