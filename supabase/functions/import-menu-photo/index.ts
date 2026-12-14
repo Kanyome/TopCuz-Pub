@@ -51,8 +51,24 @@ async function fetchImage(rawUrl: string) {
   if (!ext) throw new Error("Only JPEG, PNG and WebP image files can be imported.");
   const length = Number(response.headers.get("content-length") || 0);
   if (length > 5 * 1024 * 1024) throw new Error("Image is larger than the 5 MB limit.");
-  const bytes = new Uint8Array(await response.arrayBuffer());
-  if (!bytes.length || bytes.length > 5 * 1024 * 1024) throw new Error("Image is empty or larger than 5 MB.");
+  const reader = response.body?.getReader();
+  if (!reader) throw new Error("The website returned an unreadable image.");
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.length;
+    if (total > 5 * 1024 * 1024) {
+      await reader.cancel();
+      throw new Error("Image is larger than the 5 MB limit.");
+    }
+    chunks.push(value);
+  }
+  if (!total) throw new Error("The website returned an empty image.");
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.length; }
   const isJpeg = type === "image/jpeg" && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
   const isPng = type === "image/png" && bytes.length >= 8 &&
     bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
