@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17120e">
+<title>TopCuz Pub | Interactive Demo</title>
+<style>
+:root{--bg:#f3efe9;--ink:#251b13;--muted:#786b5e;--dark:#1d150f;--panel:#fff;--gold:#c28a42;--line:#e7ded2;--green:#21684b;--red:#a53b32}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,-apple-system,Segoe UI,sans-serif}
+.demo-banner{background:#6f431d;color:#fff4df;padding:10px 16px;text-align:center;font-weight:750;letter-spacing:.04em}
+header{background:linear-gradient(110deg,#17120e,#302115);color:#f8eddd;padding:18px 22px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.brand{font:700 24px Georgia;color:#f1cf8e;margin-right:auto}.brand small{display:block;font:700 10px system-ui;letter-spacing:.3em;color:#d7c3a5}
+header .mode{border:1px solid #866334;border-radius:99px;padding:7px 11px;color:#f6d99e}
+.wrap{max-width:1500px;margin:auto;padding:20px}.intro{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:18px}.intro h1{font:700 clamp(25px,4vw,36px) Georgia;margin:0 0 5px}.intro p{color:var(--muted);margin:0}.reset{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}
+.layout{display:grid;grid-template-columns:225px minmax(0,1fr);gap:18px}.nav{background:var(--dark);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:7px;height:max-content;position:sticky;top:12px}.nav button{border:1px solid transparent;border-radius:11px;background:transparent;color:#eadfce;text-align:left;padding:12px;cursor:pointer;font-weight:650}.nav button.active,.nav button:hover{background:linear-gradient(110deg,#b77932,#d4af37);color:#24190f}.content{min-width:0}.view{display:none}.view.active{display:block}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:0 5px 20px #28180c09}.metric small{color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}.metric strong{display:block;font-size:26px;margin-top:7px}.metric .delta{color:var(--green);font-size:12px}.section-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin:4px 0 14px}.section-head h2{font:700 25px Georgia;margin:0}.sub{color:var(--muted)}.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.product{display:flex;flex-direction:column;gap:8px}.product .emoji{font-size:34px}.product strong{font-size:14px}.product small{color:var(--muted)}.product button,.action{background:var(--dark);color:#f5d99d;border:0;border-radius:9px;padding:9px 11px;font-weight:700;cursor:pointer}.product button:disabled{opacity:.4;cursor:not-allowed}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}.tag{font-size:11px;font-weight:800;border-radius:99px;padding:5px 8px;background:#f5ead8;color:#70491d}.tag.good{background:#e1f1e7;color:#21684b}.tag.warn{background:#fff0d4;color:#8a5618}.tag.bad{background:#fae5e2;color:#a53b32}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line)}th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}.pos-layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(270px,.8fr);gap:14px}.cart-line{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}.cart-line button{border:0;background:#f8e8e5;color:var(--red);border-radius:7px;padding:5px 8px;cursor:pointer}.total{display:flex;justify-content:space-between;font-weight:800;font-size:20px;margin:15px 0}.notice{background:#fff2d9;color:#79501e;border:1px solid #efd8a8;padding:12px;border-radius:11px;margin-bottom:14px}.footnote{font-size:12px;color:var(--muted);margin-top:18px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.nav{position:static;display:grid;grid-template-columns:repeat(3,1fr)}.nav button{text-align:center;padding:10px 6px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.wrap{padding:12px}.pos-layout{grid-template-columns:1fr}.nav{grid-template-columns:repeat(2,1fr)}.grid{gap:8px}.metric{padding:12px}.metric strong{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="demo-banner">DEMO ENVIRONMENT · SAMPLE DATA ONLY · NO LIVE DATABASE CONNECTION</div>
+<header><div class="brand">TOPCUZ<small>PUB MANAGEMENT</small></div><span class="mode">Preview mode</span></header>
+<main class="wrap">
+ <div class="intro"><div><h1>Explore the system</h1><p>Try the workflows with fictional pub data. Refresh or reset to start again.</p></div><button class="reset" id="reset">↻ Reset demo data</button></div>
+ <div class="notice"><strong>Safe sandbox:</strong> All changes stay in this browser tab's memory. Nothing is sent to a server, written to a database, or retained after you leave or refresh this page.</div>
+ <div class="layout">
+  <nav class="nav" aria-label="Demo sections">
+   <button class="active" data-view="overview">Overview</button><button data-view="pos">Point of sale</button><button data-view="inventory">Inventory</button><button data-view="orders">Orders</button><button data-view="reports">Reports</button><button data-view="staff">Staff & roles</button>
+  </nav>
+  <div class="content">
+   <section class="view active" id="overview">
+    <div class="grid">
+     <div class="card metric"><small>Today's demo sales</small><strong id="mSales">N$ 1,840.00</strong><span class="delta">Sample figure</span></div>
+     <div class="card metric"><small>Orders</small><strong id="mOrders">24</strong><span class="delta">Sample queue</span></div>
+     <div class="card metric"><small>Items in catalogue</small><strong>12</strong><span class="delta">Fictional demo menu</span></div>
+     <div class="card metric"><small>Low-stock alerts</small><strong id="mLow">2</strong><span class="delta">Example alerts</span></div>
+    </div>
+    <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+     <div class="card"><div class="section-head"><h2>Quick actions</h2></div><div class="row"><span>Ring up a sample sale</span><button class="action" data-jump="pos">Open POS</button></div><div class="row"><span>Review stock levels</span><button class="action" data-jump="inventory">View stock</button></div><div class="row"><span>Follow the order queue</span><button class="action" data-jump="orders">View orders</button></div></div>
+     <div class="card"><div class="section-head"><h2>Business health</h2><span class="tag good">Demo status</span></div><div class="row"><span>Sales workflow</span><span class="tag good">Available</span></div><div class="row"><span>Stock monitoring</span><span class="tag warn">2 sample alerts</span></div><div class="row"><span>Database connection</span><span class="tag">Disconnected</span></div><div class="row"><span>License</span><span class="tag">Demo only</span></div></div>
+    </div>
+   </section>
+   <section class="view" id="pos">
+    <div class="section-head"><h2>Point of sale</h2><span class="tag">Simulated checkout</span></div>
+    <div class="pos-layout"><div class="card"><div class="section-head"><strong>Sample menu</strong><span class="sub">Tap an item to add</span></div><div class="products" id="productGrid"></div></div><div class="card"><div class="section-head"><h2>Current sale</h2><span class="tag">Not saved</span></div><div id="cart"><p class="sub">No items selected.</p></div><div class="total"><span>Total</span><span id="cartTotal">N$ 0.00</span></div><button class="action" id="checkout" style="width:100%">Simulate payment</button><p class="footnote">Checkout only changes the sample figures shown on this page. No payment is taken.</p></div></div>
+   </section>
+   <section class="view" id="inventory"><div class="section-head"><h2>Inventory control</h2><span class="tag warn" id="stockAlert">2 low-stock alerts</span></div><div class="card"><div class="table-wrap"><table><thead><tr><th>Item</th><th>Category</th><th>On hand</th><th>Alert at</th><th>Status</th><th>Demo action</th></tr></thead><tbody id="stockRows"></tbody></table></div></div></section>
+   <section class="view" id="orders"><div class="section-head"><h2>Order management</h2><span class="tag">Live-style sample queue</span></div><div class="card" id="orderRows"></div></section>
+   <section class="view" id="reports"><div class="section-head"><h2>Sales reports</h2><span class="tag">Fictional data</span></div><div class="grid"><div class="card metric"><small>Gross sales</small><strong id="rSales">N$ 1,840.00</strong></div><div class="card metric"><small>Transactions</small><strong id="rCount">24</strong></div><div class="card metric"><small>Average sale</small><strong id="rAverage">N$ 76.67</strong></div><div class="card metric"><small>Top category</small><strong>Drinks</strong></div></div><div class="card"><h3>Payment mix (sample)</h3><div class="row"><span>Cash</span><strong>N$ 920.00</strong></div><div class="row"><span>Card / EFT</span><strong>N$ 690.00</strong></div><div class="row"><span>Wallet</span><strong>N$ 230.00</strong></div></div></section>
+   <section class="view" id="staff"><div class="section-head"><h2>Staff & permissions</h2><span class="tag">Example roles</span></div><div class="card"><div class="row"><span><strong>Owner</strong><br><small class="sub">Full business control and reports</small></span><span class="tag good">Full access</span></div><div class="row"><span><strong>Manager</strong><br><small class="sub">Operations, stock, staff and reports</small></span><span class="tag">Management</span></div><div class="row"><span><strong>Cashier</strong><br><small class="sub">POS, payment and cash-up tasks</small></span><span class="tag">POS access</span></div><div class="row"><span><strong>Bartender</strong><br><small class="sub">Preparation and order status</small></span><span class="tag">Bar queue</span></div><div class="row"><span><strong>Stock controller</strong><br><small class="sub">Inventory and receiving</small></span><span class="tag">Stock access</span></div></div></section>
+  </div>
+ </div>
+ <p class="footnote">TopCuz Pub product demonstration. All names, orders, quantities and totals are illustrative, not real business records.</p>
+</main>
+<script>
+(()=>{
+"use strict";
+const initialProducts=[
+{id:1,name:"Windhoek Lager",cat:"Beer",price:27,stock:18,threshold:5,icon:"🍺"},
+{id:2,name:"Tafel Lager Can",cat:"Beer",price:20,stock:3,threshold:6,icon:"🥫"},
+{id:3,name:"Coca-Cola",cat:"Soft drinks",price:18,stock:22,threshold:6,icon:"🥤"},
+{id:4,name:"Sprite",cat:"Soft drinks",price:18,stock:14,threshold:6,icon:"🥤"},
+{id:5,name:"Beef Burger",cat:"Food",price:75,stock:8,threshold:3,icon:"🍔"},
+{id:6,name:"Chicken Wings",cat:"Food",price:85,stock:2,threshold:4,icon:"🍗"},
+{id:7,name:"Chips",cat:"Food",price:35,stock:16,threshold:4,icon:"🍟"},
+{id:8,name:"Water 500ml",cat:"Soft drinks",price:15,stock:30,threshold:8,icon:"💧"},
+{id:9,name:"Savanna Dry",cat:"Cider",price:32,stock:11,threshold:4,icon:"🍾"},
+{id:10,name:"Castle Lite",cat:"Beer",price:23,stock:9,threshold:4,icon:"🍺"},
+{id:11,name:"Coffee",cat:"Hot drinks",price:25,stock:12,threshold:3,icon:"☕"},
+{id:12,name:"Rump Steak",cat:"Food",price:125,stock:5,threshold:2,icon:"🥩"}];
+let products,cart,sales,orders;
+const money=n=>"N$ "+Number(n).toFixed(2);
+const reset=()=>{products=structuredClone(initialProducts);cart=[];sales=1840;orders=[{id:"TC-1048",name:"Table 4",items:"2 × Windhoek Lager, 1 × Chips",status:"Preparing"},{id:"TC-1047",name:"Takeaway",items:"1 × Beef Burger, 1 × Coca-Cola",status:"Ready"},{id:"TC-1046",name:"Table 2",items:"3 × Tafel Lager Can",status:"New"},{id:"TC-1045",name:"Table 7",items:"2 × Chicken Wings",status:"Collected"}];render();};
+const byId=id=>document.getElementById(id);
+function renderProducts(){byId("productGrid").innerHTML=products.map(p=>'<div class="card product"><span class="emoji">'+p.icon+'</span><strong>'+p.name+'</strong><small>'+money(p.price)+' · '+p.stock+' on hand</small><button data-add="'+p.id+'" '+(p.stock<=0?'disabled':'')+'>Add to sale</button></div>').join("");byId("productGrid").querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{const p=products.find(x=>x.id===Number(b.dataset.add));if(p&&p.stock>0){cart.push(p.id);renderCart();}});}
+function renderCart(){if(!cart.length){byId("cart").innerHTML='<p class="sub">No items selected.</p>';}else{const counts={};cart.forEach(id=>counts[id]=(counts[id]||0)+1);byId("cart").innerHTML=Object.entries(counts).map(([id,q])=>{const p=products.find(x=>x.id===Number(id));return '<div class="cart-line"><span>'+p.name+' × '+q+'</span><strong>'+money(p.price*q)+'</strong><button data-remove="'+id+'">Remove</button></div>';}).join("");byId("cart").querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{const i=cart.indexOf(Number(b.dataset.remove));if(i>=0)cart.splice(i,1);renderCart();});}byId("cartTotal").textContent=money(cart.reduce((s,id)=>s+products.find(p=>p.id===id).price,0));}
+function renderStock(){byId("stockRows").innerHTML=products.map(p=>'<tr><td><strong>'+p.name+'</strong></td><td>'+p.cat+'</td><td>'+p.stock+'</td><td>'+p.threshold+'</td><td><span class="tag '+(p.stock<=0?'bad':p.stock<=p.threshold?'warn':'good')+'">'+(p.stock<=0?'Out of stock':p.stock<=p.threshold?'Low stock':'Healthy')+'</span></td><td><button class="action" data-restock="'+p.id+'">+ Receive 5</button></td></tr>').join("");byId("stockRows").querySelectorAll("[data-restock]").forEach(b=>b.onclick=()=>{products.find(p=>p.id===Number(b.dataset.restock)).stock+=5;render();});const low=products.filter(p=>p.stock<=p.threshold).length;byId("mLow").textContent=low;byId("stockAlert").textContent=low+" low-stock alerts";}
+function renderOrders(){byId("orderRows").innerHTML=orders.map(o=>'<div class="row"><div><strong>'+o.id+' · '+o.name+'</strong><br><small class="sub">'+o.items+'</small></div><span class="tag '+(o.status==="Ready"?"good":o.status==="New"?"warn":"")+'">'+o.status+'</span><button class="action" data-next="'+o.id+'">'+(o.status==="New"?"Start":o.status==="Preparing"?"Mark ready":o.status==="Ready"?"Collect":"Done")+'</button></div>').join("");byId("orderRows").querySelectorAll("[data-next]").forEach(b=>b.onclick=()=>{const o=orders.find(x=>x.id===b.dataset.next);o.status=o.status==="New"?"Preparing":o.status==="Preparing"?"Ready":o.status==="Ready"?"Collected":"Collected";renderOrders();});byId("mOrders").textContent=orders.length;}
+function render(){renderProducts();renderCart();renderStock();renderOrders();byId("mSales").textContent=money(sales);byId("rSales").textContent=money(sales);byId("rCount").textContent=24+Math.max(0,Math.round((sales-1840)/70));byId("rAverage").textContent=money(sales/Number(byId("rCount").textContent));}
+document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-view]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===b.dataset.view));});
+document.querySelectorAll("[data-jump]").forEach(b=>b.onclick=()=>document.querySelector('[data-view="'+b.dataset.jump+'"]').click());
+byId("checkout").onclick=()=>{if(!cart.length){alert("Add at least one sample item first.");return;}const counts={};cart.forEach(id=>counts[id]=(counts[id]||0)+1);for(const [id,q] of Object.entries(counts)){const p=products.find(x=>x.id===Number(id));if(p.stock<q){alert("Not enough sample stock for "+p.name+".");return;}}const total=cart.reduce((s,id)=>s+products.find(p=>p.id===id).price,0);Object.entries(counts).forEach(([id,q])=>products.find(p=>p.id===Number(id)).stock-=q);sales+=total;orders.unshift({id:"TC-DEMO-"+(1049+orders.length),name:"Demo counter sale",items:cart.length+" item(s) · "+money(total),status:"Collected"});cart=[];render();alert("Demo payment simulated for "+money(total)+". No real payment or database write occurred.");};
+byId("reset").onclick=()=>{reset();alert("Demo data reset. No saved records were affected.");};
+reset();
+})();
+</script>
+</body>
+</html>
