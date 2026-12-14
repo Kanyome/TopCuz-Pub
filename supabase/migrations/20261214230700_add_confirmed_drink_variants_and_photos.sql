@@ -12,6 +12,28 @@ alter table public.menu_items
     'Wine'::text, 'Spirits'::text, 'Spritzers'::text
   ]));
 
+-- The existing Radler cans are the same 500 ml variants shown in the supplied photos.
+-- Update those two existing rows in place rather than creating duplicate products.
+update public.menu_items
+set name = 'Tafel Radler Grapefruit Can 500ml',
+    category = 'Beer',
+    price = 20.00,
+    image_path = 'repo:WhatsApp Image 2026-12-14 at 20.29.02.jpeg',
+    track_stock = true,
+    low_stock_threshold = 5,
+    updated_at = now()
+where id = 28 and name = 'Tafel Radler Grapefruit Can';
+
+update public.menu_items
+set name = 'Tafel Radler Lemon Can 500ml',
+    category = 'Beer',
+    price = 20.00,
+    image_path = 'repo:WhatsApp Image 2026-12-14 at 20.29.04.jpeg',
+    track_stock = true,
+    low_stock_threshold = 5,
+    updated_at = now()
+where id = 29 and name = 'Tafel Radler Lemon Can';
+
 with seed(sort_order, name, category, price, image_path) as (
   values
     (1, 'Sprite 2L', 'Soft drinks', 30.00::numeric, 'repo:WhatsApp Image 2026-12-14 at 20.28.33.jpeg'),
@@ -22,8 +44,6 @@ with seed(sort_order, name, category, price, image_path) as (
     (6, 'Windhoek Premium Lager Bottle 750ml', 'Beer', 27.00::numeric, 'repo:WhatsApp Image 2026-12-14 at 20.28.52.jpeg'),
     (7, 'Windhoek Premium Draught Can 500ml', 'Beer', 20.00::numeric, 'repo:WhatsApp Image 2026-12-14 at 20.28.46.jpeg'),
     (8, 'Windhoek Premium Draught Bottle 750ml', 'Beer', 27.00::numeric, 'repo:WhatsApp Image 2026-12-14 at 20.28.56.jpeg'),
-    (9, 'Tafel Radler Grapefruit Can 500ml', 'Beer', 20.00::numeric, 'repo:WhatsApp Image 2026-12-14 at 20.29.02.jpeg'),
-    (10, 'Tafel Radler Lemon Can 500ml', 'Beer', 20.00::numeric, 'repo:WhatsApp Image 2026-12-14 at 20.29.04.jpeg'),
     (11, 'Bernini Blush Can 500ml', 'Spritzers', 30.00::numeric, 'repo:WhatsApp Image 2026-12-14 at 20.29.14.jpeg'),
     (12, 'Bernini Mimosa Can 500ml', 'Spritzers', 30.00::numeric, 'repo:WhatsApp Image 2026-12-14 at 20.29.17.jpeg'),
     (13, 'Bernini Classic Can 500ml', 'Spritzers', 30.00::numeric, 'repo:WhatsApp Image 2026-12-14 at 20.29.23.jpeg'),
