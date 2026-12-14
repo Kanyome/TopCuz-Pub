@@ -136,7 +136,7 @@ async function refreshInventoryLedger(items){
  const target=$("inventoryHistoryRows");if(!target)return;
  const today=new Date().toLocaleDateString("en-CA",{timeZone:"Africa/Windhoek"});
  const yesterday=new Date(Date.now()-86400000).toLocaleDateString("en-CA",{timeZone:"Africa/Windhoek"});
- const {data,error}=await topcuzClient.from("inventory_daily_stock").select("item_id,business_date,opening_qty,purchases_qty,sold_qty,adjustment_qty,closing_qty").gte("business_date",yesterday).order("business_date",{ascending:false}).limit(300);
+ const {data,error}=await topcuzClient.from("inventory_daily_stock").select("item_id,business_date,opening_qty,purchases_qty,sold_qty,adjustment_qty,closing_qty").order("business_date",{ascending:false}).limit(500);
  if(error){target.innerHTML='<tr><td colspan="7">Daily stock ledger is awaiting its approved database migration. Current stock remains available above.</td></tr>';return;}
  const rows=data||[],byItem=new Map(items.map(x=>[Number(x.id),x]));
  rows.filter(x=>x.business_date===today).forEach(x=>{const y=rows.find(r=>Number(r.item_id)===Number(x.item_id)&&r.business_date===yesterday);const yc=$("inventoryRows").querySelector('[data-yesterday-stock="'+x.item_id+'"]');if(yc)yc.textContent=y?Number(y.closing_qty):Number(x.opening_qty);const p=$("inventoryRows").querySelector('[data-purchases-today="'+x.item_id+'"]');if(p)p.textContent=Number(x.purchases_qty);const s=$("inventoryRows").querySelector('[data-sold-today="'+x.item_id+'"]');if(s)s.textContent=Number(x.sold_qty);});
