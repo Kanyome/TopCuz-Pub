@@ -227,7 +227,7 @@ if 'functions.invoke("staff-login"' not in login_source or 'auth.setSession' not
     fail("login page must exchange username credentials for a Supabase session through staff-login")
 if "staff.topcuz.invalid" not in staff_accounts_source or "email_confirm: true" not in staff_accounts_source:
     fail("new staff accounts must use a confirmed internal non-deliverable Auth identifier without email invitations")
-if not re.search(r"password\.length\s*>=\s*8", staff_accounts_source):
+if not re.search(r"value\.length\s*>=\s*8", staff_accounts_source):
     fail("staff password policy must require at least 8 characters")
 if "topcuz_staff_login_throttle" not in staff_login_source:
     fail("public username login must use server-side attempt throttling")
