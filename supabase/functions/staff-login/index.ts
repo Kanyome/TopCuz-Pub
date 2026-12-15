@@ -16,7 +16,7 @@ Deno.serve(async (req) => {
     const payload = await req.json() as Record<string, unknown>;
     const username = typeof payload.username === "string" ? payload.username.trim().toLowerCase() : "";
     const password = typeof payload.password === "string" ? payload.password : "";
-    if (!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(username) || password.length < 8 || password.length > 128) {
+    if (!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(username) || password.length < 8 || password.length > 128 || !/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password)) {
       return respond({ error: "Invalid username or password." }, 401);
     }
     const url = Deno.env.get("SUPABASE_URL");
