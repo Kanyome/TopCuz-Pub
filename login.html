@@ -12,11 +12,11 @@ button{width:100%;padding:14px;border:0;border-radius:12px;background:linear-gra
 </style></head><body><main class="card"><div class="brand">TOPCUZ</div><div class="sub">PUB</div><h1>Staff sign in</h1><p class="hint">Secure access for authorised team members</p>
 <form id="loginForm"><label for="loginId">Username</label><input id="loginId" type="text" autocomplete="username" required placeholder="Your assigned username"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required placeholder="Your password"><button id="submit" type="submit">Sign in securely</button></form>
 <div class="foot" style="margin-top:14px">Administrator? Sign in with your administrator email address in the username field.</div>
-<button class="secondary" id="forgot" type="button">Administrator password reset (email)</button>
+
 <div class="msg" id="message" role="status" aria-live="polite"></div><div class="foot">Staff profiles and roles are assigned by management. Public registration is closed.</div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./auth.js"></script>
 <script>
-const form=document.getElementById("loginForm"),btn=document.getElementById("submit"),msg=document.getElementById("message"),forgot=document.getElementById("forgot");
+const form=document.getElementById("loginForm"),btn=document.getElementById("submit"),msg=document.getElementById("message");
 (async()=>{try{const s=await topcuzGetStaff();location.replace(s.role==="cashier"?"./pos.html":"./dashboard.html")}catch(_){}})();
 form.addEventListener("submit",async e=>{e.preventDefault();btn.disabled=true;btn.textContent="Signing in…";msg.textContent="";msg.style.color="#ffb4a9";
 try{
@@ -32,15 +32,5 @@ try{
  const staff=await topcuzGetStaff();if(adminEmailLogin&&!["manager","owner"].includes(staff.role)){await topcuzClient.auth.signOut();throw new Error("Only the administrator signs in with email. Use your assigned username.");}location.replace(staff.role==="cashier"?"./pos.html":"./dashboard.html");
 }catch(err){await topcuzClient.auth.signOut();msg.textContent=err.message||"Invalid username or password. Contact the administrator."}
 finally{btn.disabled=false;btn.textContent="Sign in securely"}});
-forgot.addEventListener("click",async()=>{
- const email=document.getElementById("loginId").value.trim();
- if(!email.includes("@")){msg.textContent="Enter the administrator email address to request an email reset.";document.getElementById("loginId").focus();return;}
- forgot.disabled=true;forgot.textContent="Sending reset link…";msg.textContent="";
- try{
-  const {error}=await topcuzClient.auth.resetPasswordForEmail(email,{redirectTo:location.origin+"/set-password.html"});
-  if(error)throw error;
-  msg.style.color="#b9e6b9";msg.textContent="If this is the administrator account, a password-reset link will be sent. Staff passwords are reset by management.";
- }catch(error){msg.style.color="#ffb4a9";msg.textContent="Could not request a reset link right now. Please try again or contact management.";}
- finally{forgot.disabled=false;forgot.textContent="Administrator password reset (email)";}
-});
+
 </script></body></html>
