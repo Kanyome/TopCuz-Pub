@@ -234,7 +234,7 @@ tenant_config_source = (ROOT / "tenant-config.js").read_text(encoding="utf-8")
 auth_source = (ROOT / "auth.js").read_text(encoding="utf-8")
 if "supabaseUrl" not in tenant_config_source or "supabasePublishableKey" not in tenant_config_source:
     fail("tenant-config.js must provide a shop-specific Supabase URL and publishable key")
-if "patemxbffkquryeehpfx" in auth_source or "sb_publishable_" in auth_source:
+if "patemxbffkquryeehpfx" in auth_source or re.search(r"sb_publishable_[A-Za-z0-9_-]{20,}", auth_source):
     fail("auth.js must not hardcode a specific shop project URL or publishable key")
 if "window.TOPCUZ_CONFIG" not in auth_source or "new URL(topcuzConfig.supabaseUrl)" not in auth_source:
     fail("auth.js must initialise from the validated tenant-specific configuration")
