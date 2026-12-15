@@ -3,7 +3,7 @@
 ## Account rules
 
 - Public sign-up is disabled.
-- The existing administrator/management account continues to sign in with its administrator email and password.
+- Only the owner administrator continues to sign in with the administrator email and password. Managers and cashiers sign in with assigned usernames and passwords.
 - Managers and owners create all staff accounts from Management → Staff & roles.
 - Cashiers and other non-administrator staff sign in with a username and password only. They do not need an email address.
 - No staff invitation, email verification, or staff password-reset email is used.
@@ -17,7 +17,7 @@ Supabase Auth uses an email identifier for its password-grant API. To support us
 
 The public staff-login Edge Function looks up the username in staff_profiles, checks that the profile is active and has an allowed staff role, then asks Supabase Auth to verify the supplied password and issue a normal Supabase session. It returns only the session tokens, not the internal email identifier. Invalid usernames and passwords receive the same response.
 
-Existing staff accounts that already have real Auth emails can be assigned a username in the Staff & roles table. Their existing Auth identity and password remain unchanged; after assignment they can sign in using their username. The administrator continues to use email sign-in.
+Existing staff accounts that already have real Auth emails can be assigned a username in the Staff & roles table. Their existing Auth identity and password remain unchanged; after assignment they can sign in using their username. Only the owner administrator uses email sign-in. Manager accounts, like cashier accounts, must be assigned usernames and use username/password sign-in.
 
 ## Database migration
 
@@ -52,9 +52,9 @@ The previous staff-invite email function is no longer used by the dashboard. Ret
 
 ## Acceptance checklist
 
-- [ ] Existing manager/owner can still sign in with administrator email and password.
+- [ ] Existing owner administrator can still sign in with email and password.
 - [ ] Email sign-in is rejected for non-administrator staff; they must use their username.
-- [ ] An existing cashier with an assigned username can sign in with username/password.
+- [ ] An existing cashier or manager with an assigned username can sign in with username/password.
 - [ ] A newly created cashier can sign in with username/password without an email address or email delivery.
 - [ ] Wrong username and wrong password return the same generic error.
 - [ ] Inactive staff cannot sign in, even with a correct password.
