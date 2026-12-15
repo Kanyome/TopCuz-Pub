@@ -4,7 +4,7 @@ A mobile-friendly static web application backed by Supabase. The application is 
 
 ## Application pages
 - `index.html` — branded splash page.
-- `login.html` — Supabase Auth sign-in. Staff self-registration is intentionally disabled until launch.
+- `login.html` — administrator email sign-in and staff username/password sign-in. Public registration is disabled.
 - `pos.html` — cashier POS: menu search/categories, stock-aware cart, discounts, cash/EFT/card/credit sale, private EFT receipt uploads, printable receipts with VAT/discount/change, credit repayments and cash-up.
 - `dashboard.html` — manager/owner dashboard: sales reports with date/payment/customer filters and CSV export, outstanding credit, EFT records, cash drops, cash-ups, staff access/role management, menu catalogue, stock control and audit trail.
 - `auth.js` — shared Supabase browser client and active-staff/role guard.
@@ -15,9 +15,9 @@ Project: `https://patemxbffkquryeehpfx.supabase.co`
 The browser uses the project's publishable key only. Never put a Supabase service-role or secret key in frontend code. RLS and database RPCs enforce access and transaction rules; client-side role checks are only for navigation and display.
 
 ## Staff onboarding
-Do not enable public sign-up. Once the system has passed acceptance testing, each staff member is invited once through the manager dashboard and sets their password from the emailed link. Password recovery uses the same email address. Staff cannot create their own profiles or assign/elevate their own roles.
+Do not enable public sign-up. An active manager/owner creates staff accounts in the dashboard and issues each person a username plus an initial password. Staff do not enter email addresses, receive invitation/verification emails, or self-register. The administrator/management account keeps its existing email-based sign-in; staff sign in with their assigned username.
 
-The manager dashboard invokes the `staff-invite` Supabase Edge Function. Its source is in `supabase/functions/staff-invite/index.ts`; deploy/configuration instructions and acceptance checks are in [docs/staff-onboarding.md](docs/staff-onboarding.md). The function requires JWT verification, checks the caller's active database role server-side, applies the manager/owner role restrictions, creates the Auth user and staff rows, and records an audit event. The service-role/secret key remains server-side only.
+The dashboard invokes the staff-accounts Edge Function to create accounts, assign usernames to existing staff, and reset staff passwords. The staff-login Edge Function maps a username to the corresponding Supabase Auth identity and delegates password verification to Supabase Auth. Supabase Auth still requires an internal email identifier, so new staff accounts use a reserved @staff.topcuz.invalid identifier that is never shown to users or used for mail. The service-role/secret key remains server-side only. See docs/STAFF_ACCOUNT_ONBOARDING.md.
 
 ## Operational controls
 - Inventory tracking is opt-in per menu item. Managers set opening quantity and low-stock threshold; completed sales deduct tracked stock in the same database transaction. Insufficient stock blocks the sale. Existing menu items remain untracked until opening counts are entered.
@@ -47,7 +47,7 @@ Keep production on `main`; validate changes on a separate branch/preview first. 
 
 ## Release gates still open
 - Complete a clean-room migration export: the original baseline security/schema migration source files are not yet mirrored in this repository.
-- Deploy and verify the invite-only staff onboarding Edge Function, Auth redirect URLs, SMTP, and password recovery before staff activation. Keep public self-sign-up disabled.
+- Apply the staff username migration and deploy staff-accounts (JWT verification on) and staff-login (JWT verification off, with server-side validation and Supabase Auth password verification). Keep public self-sign-up disabled. No SMTP or staff email redirects are required for staff accounts.
 - Run authenticated cashier and manager acceptance tests; there are currently no staff auth accounts in this project.
 - Confirm opening stock quantities before enabling stock tracking on any live menu item.
 - Review cash-up treatment of credit repayments. The current credit repayment screen does not record a payment method, while the cash-up calculation currently counts cash sales and drops only. Do not rely on cash-up reconciliation until the owner confirms the repayment method and the accounting logic is updated.
@@ -58,8 +58,9 @@ Keep production on `main`; validate changes on a separate branch/preview first. 
 ## Acceptance checks before launch
 - Confirm the Worker serves `/`, `/login.html`, `/pos.html`, `/dashboard.html`, `/set-password.html`, and `/auth.js`.
 - Confirm unknown paths return 404 rather than silently serving the splash page.
-- Sign in as cashier and confirm access is limited to POS.
-- Sign in as manager/owner and confirm access to management dashboard.
+- Sign in as cashier using the assigned username and confirm access is limited to POS.
+- Sign in as manager/owner using the administrator email and confirm access to the management dashboard.
+- Confirm staff accounts can be created, assigned usernames, deactivated, and have passwords reset by authorised management.
 - Confirm unauthenticated and inactive users cannot access protected data or RPCs.
 - Test cash, EFT/card (including receipt upload), credit sale, credit repayment, cash drop approval and cash-up.
 - Verify database totals and audit records after every transaction.
