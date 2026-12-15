@@ -225,12 +225,18 @@ if "newStaffUsername" not in dashboard_source or 'functions.invoke("staff-accoun
     fail("management dashboard must create and manage staff usernames through the trusted Edge Function")
 if 'functions.invoke("staff-login"' not in login_source or 'auth.setSession' not in login_source:
     fail("login page must exchange username credentials for a Supabase session through staff-login")
+if 'staff.role!=="owner"' not in login_source:
+    fail("only the owner administrator may use email sign-in")
+if '["cashier", "manager"].includes(r.role)' not in staff_login_source:
+    fail("username sign-in must exclude the owner administrator account")
 if "staff.topcuz.invalid" not in staff_accounts_source or "email_confirm: true" not in staff_accounts_source:
     fail("new staff accounts must use a confirmed internal non-deliverable Auth identifier without email invitations")
 if not re.search(r"value\.length\s*>=\s*8", staff_accounts_source):
     fail("staff password policy must require at least 8 characters")
 if "topcuz_staff_login_throttle" not in staff_login_source:
     fail("public username login must use server-side attempt throttling")
+if not all(token in staff_login_source for token in ("/[A-Z]/", "/[a-z]/", "/[0-9]/")):
+    fail("staff sign-in must enforce the mixed-character password policy")
 secret_patterns = (r"sb_secret_", r"SUPABASE_SERVICE_ROLE_KEY", r"service_role[ \\t]*[:=]")
 for path in browser_files:
     source = path.read_text(encoding="utf-8")
