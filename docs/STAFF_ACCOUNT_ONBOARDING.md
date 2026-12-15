@@ -1,84 +1,72 @@
-# TopCuz Pub staff account onboarding
+# TopCuz Pub — administrator-managed staff accounts
 
-## Account model
+## Account rules
 
-- Public staff self-registration stays disabled.
-- Only management creates staff profiles and assigns their roles.
-- The staff member does not fill in a registration form or choose their own role.
-- An authenticated, active manager or owner sends a one-time invitation to the staff member's email address.
-- Managers may invite cashiers only. Owners may invite cashiers and managers. Owner role assignment is deliberately separate.
-- The invitee opens the secure email link and chooses their own password on `set-password.html`.
-- If a staff member forgets their password, they enter their registered staff email on `login.html` and request a password-reset link. The reset link returns to `set-password.html`, where they choose a new password.
-- The reset response is intentionally generic so the login page does not disclose whether an email address has an account.
-- The email address is used for sign-in and password recovery; it does not create a profile or grant a role.
-- Staff profile and role records are created server-side using the Supabase service role. The browser never receives the service-role key.
-- Every successful invitation is written to `public.pos_audit`.
+- Public sign-up is disabled.
+- The existing administrator/management account continues to sign in with its administrator email and password.
+- Managers and owners create all staff accounts from Management → Staff & roles.
+- Cashiers and other non-administrator staff sign in with a username and password only. They do not need an email address.
+- No staff invitation, email verification, or staff password-reset email is used.
+- Username and role assignment are controlled by management; staff cannot create accounts or elevate their own role.
+- Staff passwords must be at least 8 characters and contain uppercase letters, lowercase letters, and a number. Symbols are allowed.
+- Managers may create and manage cashier accounts. Owners may create and manage cashier and manager accounts. Owner account access remains restricted to the existing owner/administrator process.
 
-## First owner bootstrap (one time)
+## How Supabase authentication works internally
 
-The live project currently has no Auth users, staff profiles, or staff roles. The first owner therefore cannot be invited by the application yet.
+Supabase Auth uses an email identifier for its password-grant API. To support username-only staff access without asking staff for email addresses, the trusted staff-accounts Edge Function creates new staff Auth users with a reserved internal address in the staff.topcuz.invalid domain. This domain is reserved and cannot receive email. The internal address is never displayed in the UI or returned to the browser.
 
-1. In the Supabase Dashboard for project `patemxbffkquryeehpfx`, open **Authentication → Users** and create the owner's account manually. Use the owner's real email address and a strong unique password known only to the owner. Mark the email as confirmed in the dashboard if the account is being created as the initial administrator.
-2. Copy the new Auth user's UUID.
-3. In **SQL Editor**, run the following after replacing the two placeholders with the Auth user's UUID and the owner's display name:
+The public staff-login Edge Function looks up the username in staff_profiles, checks that the profile is active and has an allowed staff role, then asks Supabase Auth to verify the supplied password and issue a normal Supabase session. It returns only the session tokens, not the internal email identifier. Invalid usernames and passwords receive the same response.
 
-```sql
-begin;
+Existing staff accounts that already have real Auth emails can be assigned a username in the Staff & roles table. Their existing Auth identity and password remain unchanged; after assignment they can sign in using their username. The administrator continues to use email sign-in.
 
-insert into public.staff_profiles (user_id, display_name, is_active)
-values ('<AUTH_USER_UUID>'::uuid, '<OWNER_DISPLAY_NAME>', true);
+## Database migration
 
-insert into public.staff_roles (user_id, role, assigned_by)
-values ('<AUTH_USER_UUID>'::uuid, 'owner', null);
+The migration supabase/migrations/20261215120000_add_staff_usernames.sql adds a nullable username field and a case-insensitive unique index to the existing staff_profiles table. Existing profiles are not assigned guessed usernames. Management must assign each non-administrator's username from the dashboard before username login will work.
 
-commit;
-```
+Do not create a parallel profiles table. Existing staff_profiles, staff_roles, role guards, and RLS remain the source of staff identity and permissions.
 
-4. The owner signs in at `/login.html` using that email and temporary password. The owner can use the forgot-password link to set a private password.
-5. Verify the owner can open the management dashboard and see the Staff & roles section.
+## Edge Functions
 
-This manual bootstrap is intentionally separate from public web registration. Do not add a public "first user becomes owner" endpoint.
+Deploy both functions to Supabase project patemxbffkquryeehpfx after reviewing this PR and applying its migration:
 
-## Supabase Auth configuration required before invitations and resets
+    supabase functions deploy staff-accounts --project-ref patemxbffkquryeehpfx
+    supabase functions deploy staff-login --project-ref patemxbffkquryeehpfx
 
-In Supabase Dashboard → **Authentication → URL Configuration**:
+- staff-accounts: JWT verification must be enabled. It independently validates the caller's Auth token and active manager/owner role before creating accounts, assigning usernames, or resetting passwords.
+- staff-login: JWT verification must be disabled because the user is not signed in yet. It accepts only username/password, checks the active profile and role server-side, delegates password verification to Supabase Auth, and applies a server-side per-username/source-IP throttle (8 failed attempts per 15-minute window).
+- The Edge Functions require the platform-provided SUPABASE_URL, a server-side secret/service-role key, and SUPABASE_ANON_KEY (or supported publishable key) for the Auth password verification call.
+- Never put service-role/secret keys in browser JavaScript, HTML, GitHub, or Cloudflare public assets.
+- Do not enable public Auth sign-up.
 
-- Add `https://topcuz-pub.westernj.workers.dev/set-password.html` to the allowed redirect URLs.
-- Confirm the production Site URL is the same Workers origin (or the approved canonical production origin).
+The previous staff-invite email function is no longer used by the dashboard. Retire or disable the deployed legacy endpoint when this release is approved; simply merging this PR does not delete an already deployed Supabase Edge Function.
 
-In Supabase Dashboard → **Authentication → Settings**:
+## First-time rollout / existing staff
 
-- Disable public/new user sign-ups. Admin invitations from the Edge Function are still the intended onboarding path.
-- Ensure email delivery/SMTP is configured and test both invitation and password-reset delivery before inviting staff.
-- Review the Invite user and Reset password email templates so they use the configured redirect URL correctly.
+1. Apply the username migration only after reviewing the SQL and confirming a backup/rollback plan.
+2. Deploy staff-accounts and staff-login.
+3. Keep the current administrator/management email account as the administrative login.
+4. Sign in as management and assign usernames to existing cashier accounts. Do not guess or auto-generate usernames.
+5. Give each staff member their username and initial password through a secure channel.
+6. New staff accounts are created in the dashboard; select only the role that management has authorised.
+7. Do not change or delete existing Auth users during rollout.
 
-## Edge Function deployment
+## Acceptance checklist
 
-Deploy `supabase/functions/staff-invite/index.ts` as function name `staff-invite` with JWT verification enabled (`verify_jwt = true`). The standard Supabase Edge Function environment variables are used:
+- [ ] Existing manager/owner can still sign in with administrator email and password.
+- [ ] Email sign-in is rejected for non-administrator staff; they must use their username.
+- [ ] An existing cashier with an assigned username can sign in with username/password.
+- [ ] A newly created cashier can sign in with username/password without an email address or email delivery.
+- [ ] Wrong username and wrong password return the same generic error.
+- [ ] Inactive staff cannot sign in, even with a correct password.
+- [ ] Cashier is redirected to POS and cannot access management routes or management RPCs.
+- [ ] Manager can create cashiers but cannot create manager/owner accounts.
+- [ ] Owner can create cashier/manager accounts; owner assignment remains restricted.
+- [ ] Management can assign usernames to existing staff and reset staff passwords.
+- [ ] Passwords shorter than 8 characters or missing uppercase/lowercase/number are rejected.
+- [ ] Staff creation, username assignment, and password resets are recorded in pos_audit.
+- [ ] No service-role key or internal .invalid email is exposed in browser responses.
+- [ ] Test on mobile and on the Cloudflare preview before merging/deployment.
 
-- `SUPABASE_URL`
-- `SUPABASE_ANON_KEY`
-- `SUPABASE_SERVICE_ROLE_KEY`
+## Release safety
 
-Never copy the service-role key into `auth.js`, HTML, Cloudflare Pages variables exposed to the browser, or Git.
-
-The function currently restricts browser origins to `https://topcuz-pub.westernj.workers.dev`. If the production origin changes, update the allowlist deliberately and redeploy.
-
-## Acceptance test checklist
-
-1. No anonymous user can sign up through the application.
-2. A signed-out visitor cannot access `dashboard.html` or `pos.html`.
-3. The first owner can sign in and see staff management.
-4. Owner can invite a cashier and a manager; manager can invite a cashier only.
-5. Manager cannot invite another manager or an owner.
-6. Invited staff receives an email link, sets a password, and is redirected to the correct workspace.
-7. A cashier cannot open the manager dashboard or use management RPCs.
-8. An inactive staff profile is denied access even if the Auth account still exists.
-9. An invitation is recorded in `pos_audit`.
-10. A staff member can request a password-reset email using their registered email, set a new password, and sign in.
-11. An unknown email address does not produce a different on-screen response from a known account.
-12. Expired/invalid invite and reset links fail safely and require a fresh link.
-
-## Deployment status
-
-The onboarding code has been merged into the `development` branch only. It is not yet deployed to the live Cloudflare site. Supabase Auth settings, Edge Function deployment, first-owner creation, and end-to-end email/browser tests remain outstanding. Do not publish or enable invitations until those prerequisites are completed and approved.
+This PR is a preview only. The migration is not applied, the Edge Functions are not deployed, and the Cloudflare Worker is not changed by these GitHub commits. Merge and production rollout require the owner's approval after review and acceptance testing.

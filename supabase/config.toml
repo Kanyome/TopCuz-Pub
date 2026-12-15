@@ -3,5 +3,11 @@ project_id = "patemxbffkquryeehpfx"
 [functions.staff-invite]
 verify_jwt = true
 
+[functions.staff-accounts]
+verify_jwt = true
+
+[functions.staff-login]
+verify_jwt = false
+
 [functions.import-menu-photo]
 verify_jwt = true

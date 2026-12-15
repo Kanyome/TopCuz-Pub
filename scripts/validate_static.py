@@ -218,15 +218,19 @@ management_check = subprocess.run(
 if management_check.returncode:
     fail(f"management.js syntax error: {management_check.stderr}")
 dashboard_source = (ROOT / "dashboard.html").read_text(encoding="utf-8")
-email_regex = r"/^[^\s@]+@[^\s@]+\.[^\s@]+$/"
-if email_regex not in dashboard_source:
-    fail("staff invitation email validation must use the whitespace-aware email regex")
-python_email_regex = r"^[^\s@]+@[^\s@]+\.[^\s@]+$"
-if not re.fullmatch(python_email_regex, "staff@example.com"):
-    fail("staff invitation email validation regression test failed")
-for invalid_email in ("staff member@example.com", "staff@ example.com", "staff@example.com "):
-    if re.fullmatch(python_email_regex, invalid_email):
-        fail("staff invitation email validation must reject whitespace")
+login_source = (ROOT / "login.html").read_text(encoding="utf-8")
+staff_accounts_source = (ROOT / "supabase/functions/staff-accounts/index.ts").read_text(encoding="utf-8")
+staff_login_source = (ROOT / "supabase/functions/staff-login/index.ts").read_text(encoding="utf-8")
+if "newStaffUsername" not in dashboard_source or 'functions.invoke("staff-accounts"' not in dashboard_source:
+    fail("management dashboard must create and manage staff usernames through the trusted Edge Function")
+if 'functions.invoke("staff-login"' not in login_source or 'auth.setSession' not in login_source:
+    fail("login page must exchange username credentials for a Supabase session through staff-login")
+if "staff.topcuz.invalid" not in staff_accounts_source or "email_confirm: true" not in staff_accounts_source:
+    fail("new staff accounts must use a confirmed internal non-deliverable Auth identifier without email invitations")
+if not re.search(r"value\.length\s*>=\s*8", staff_accounts_source):
+    fail("staff password policy must require at least 8 characters")
+if "topcuz_staff_login_throttle" not in staff_login_source:
+    fail("public username login must use server-side attempt throttling")
 secret_patterns = (r"sb_secret_", r"SUPABASE_SERVICE_ROLE_KEY", r"service_role[ \\t]*[:=]")
 for path in browser_files:
     source = path.read_text(encoding="utf-8")
