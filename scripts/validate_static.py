@@ -207,8 +207,17 @@ for page in PAGES:
         finally:
             temp_path.unlink(missing_ok=True)
 
-browser_files = [ROOT / "auth.js", ROOT / "management.js", ROOT / "product-photos.js"] + [ROOT / page for page in PAGES]
+browser_files = [ROOT / "auth.js", ROOT / "management.js", ROOT / "product-photos.js", ROOT / "system-control.js"] + [ROOT / page for page in PAGES]
 management_script = ROOT / "management.js"
+system_control_script = ROOT / "system-control.js"
+if not system_control_script.is_file():
+    fail("System Control Centre script is missing")
+system_control_check = subprocess.run(
+    ["node", "--check", str(system_control_script)],
+    capture_output=True, text=True, check=False
+)
+if system_control_check.returncode:
+    fail(f"system-control.js syntax error: {system_control_check.stderr}")
 if not management_script.is_file():
     fail("premium management command-centre script is missing")
 management_check = subprocess.run(
@@ -221,6 +230,10 @@ dashboard_source = (ROOT / "dashboard.html").read_text(encoding="utf-8")
 login_source = (ROOT / "login.html").read_text(encoding="utf-8")
 staff_accounts_source = (ROOT / "supabase/functions/staff-accounts/index.ts").read_text(encoding="utf-8")
 staff_login_source = (ROOT / "supabase/functions/staff-login/index.ts").read_text(encoding="utf-8")
+if "./system-control.js" not in dashboard_source or "system-control.js" not in dashboard_source:
+    fail("management dashboard must load the System Control Centre")
+if "system_settings" not in (ROOT / "system-control.js").read_text(encoding="utf-8") or "topcuzRequireStaff([\\"manager\\",\\"owner\\"])" not in (ROOT / "system-control.js").read_text(encoding="utf-8"):
+    fail("System Control Centre must use persisted settings and manager/owner session guards")
 if "newStaffUsername" not in dashboard_source or 'functions.invoke("staff-accounts"' not in dashboard_source:
     fail("management dashboard must create and manage staff usernames through the trusted Edge Function")
 if 'functions.invoke("staff-login"' not in login_source or 'auth.setSession' not in login_source:
