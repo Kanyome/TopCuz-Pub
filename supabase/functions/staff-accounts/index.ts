@@ -7,7 +7,7 @@ const corsHeaders = {
   "Vary": "Origin",
 };
 const respond = (body: Record<string, unknown>, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8" } });
+  new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
 
 function secretKey(): string {
   const legacy = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -66,7 +66,7 @@ Deno.serve(async (req) => {
       const role = typeof payload.role === "string" ? payload.role.trim().toLowerCase() : "";
       if (displayName.length < 1 || displayName.length > 100) return respond({ error: "Enter a staff name (1–100 characters)." }, 400);
       if (!username) return respond({ error: "Username must be 3–30 characters: letters, numbers, dots, underscores or hyphens." }, 400);
-      if (!validPassword(password)) return respond({ error: "Password must be at least 8 characters and include uppercase, lowercase and a number." }, 400);
+      if (!validPassword(password)) return respond({ error: "Password must be 8–128 characters and include uppercase, lowercase and a number." }, 400);
       if (!["cashier", "manager"].includes(role)) return respond({ error: "Choose Cashier or Manager." }, 400);
       if (actorRole !== "owner" && role !== "cashier") return respond({ error: "Managers may create cashier accounts only." }, 403);
 
@@ -135,8 +135,18 @@ Deno.serve(async (req) => {
       if (conflict) return respond({ error: "That username is already in use." }, 409);
       const { error } = await admin.from("staff_profiles").update({ username, updated_at: new Date().toISOString() }).eq("user_id", targetId);
       if (error) return respond({ error: "Could not save this username." }, 400);
-      await admin.from("pos_audit").insert({ action: "staff_username_assigned", detail: { user_id: targetId, username }, actor_id: actor.id, actor_name: actorProfile.display_name });
-      return respond({ message: "Username saved." });
+      const { error: auditError } = await admin.from("pos_audit").insert({
+        action: "staff_username_assigned",
+        detail: { user_id: targetId, previous_username: targetProfile.username, username },
+        actor_id: actor.id, actor_name: actorProfile.display_name,
+      });
+      if (auditError) {
+        const { error: rollbackError } = await admin.from("staff_profiles")
+          .update({ username: targetProfile.username, updated_at: new Date().toISOString() }).eq("user_id", targetId);
+        console.error("Username audit failed; attempting to restore the previous username:", auditError, rollbackError);
+        return respond({ error: "Username audit failed. The change was rolled back where possible; verify the staff record before retrying." }, 500);
+      }
+      return respond({ message: "Username saved and audited." });
     }
 
     if (action === "reset_password") {
