@@ -232,7 +232,8 @@ staff_accounts_source = (ROOT / "supabase/functions/staff-accounts/index.ts").re
 staff_login_source = (ROOT / "supabase/functions/staff-login/index.ts").read_text(encoding="utf-8")
 if "./system-control.js" not in dashboard_source or "system-control.js" not in dashboard_source:
     fail("management dashboard must load the System Control Centre")
-if "system_settings" not in (ROOT / "system-control.js").read_text(encoding="utf-8") or "topcuzRequireStaff([\\"manager\\",\\"owner\\"])" not in (ROOT / "system-control.js").read_text(encoding="utf-8"):
+system_control_source = (ROOT / "system-control.js").read_text(encoding="utf-8")
+if "system_settings" not in system_control_source or 'topcuzRequireStaff(["manager","owner"])' not in system_control_source:
     fail("System Control Centre must use persisted settings and manager/owner session guards")
 if "newStaffUsername" not in dashboard_source or 'functions.invoke("staff-accounts"' not in dashboard_source:
     fail("management dashboard must create and manage staff usernames through the trusted Edge Function")
