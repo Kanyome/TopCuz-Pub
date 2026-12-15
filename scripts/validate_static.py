@@ -258,5 +258,10 @@ for path in browser_files:
         if re.search(pattern, source, re.IGNORECASE):
             fail(f"possible privileged Supabase credential in browser file: {path.name}")
 
+if "configureAutoRefresh" not in system_control_source or "window.setInterval" not in system_control_source:
+    fail("saved dashboard refresh interval must activate an automatic refresh timer")
+if "document.visibilityState" not in system_control_source:
+    fail("automatic dashboard refresh must pause while the page is hidden")
+
 print("PASS: Wrangler config, asset exclusions, required pages, shared auth references, and inline JavaScript syntax.")
 print("NOTE: This is a static gate; it does not replace authenticated POS/database acceptance tests.")
