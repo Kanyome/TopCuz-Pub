@@ -14,7 +14,7 @@ button{width:100%;padding:14px;border:0;border-radius:12px;background:linear-gra
 <div class="foot" style="margin-top:14px">Administrator? Sign in with your administrator email address in the username field.</div>
 
 <div class="msg" id="message" role="status" aria-live="polite"></div><div class="foot">Staff profiles and roles are assigned by management. Public registration is closed.</div></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./auth.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./tenant-config.js"></script><script src="./auth.js"></script>
 <script>
 const form=document.getElementById("loginForm"),btn=document.getElementById("submit"),msg=document.getElementById("message");
 (async()=>{try{const s=await topcuzGetStaff();location.replace(s.role==="cashier"?"./pos.html":"./dashboard.html")}catch(_){}})();
