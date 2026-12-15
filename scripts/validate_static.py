@@ -270,6 +270,14 @@ for path in browser_files:
         if re.search(pattern, source, re.IGNORECASE):
             fail(f"possible privileged Supabase credential in browser file: {path.name}")
 
+for script_path in (ROOT / "tenant-config.js", ROOT / "auth.js"):
+    syntax_check = subprocess.run(
+        ["node", "--check", str(script_path)],
+        capture_output=True, text=True, check=False
+    )
+    if syntax_check.returncode:
+        fail(f"{script_path.name} JavaScript syntax error: {syntax_check.stderr}")
+
 if "configureAutoRefresh" not in system_control_source or "window.setInterval" not in system_control_source:
     fail("saved dashboard refresh interval must activate an automatic refresh timer")
 if "document.visibilityState" not in system_control_source:
