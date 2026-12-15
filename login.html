@@ -41,6 +41,6 @@ forgot.addEventListener("click",async()=>{
   if(error)throw error;
   msg.style.color="#b9e6b9";msg.textContent="If this is the administrator account, a password-reset link will be sent. Staff passwords are reset by management.";
  }catch(error){msg.style.color="#ffb4a9";msg.textContent="Could not request a reset link right now. Please try again or contact management.";}
- finally{forgot.disabled=false;forgot.textContent="Forgot password? Email me a reset link";}
+ finally{forgot.disabled=false;forgot.textContent="Administrator password reset (email)";}
 });
 </script></body></html>
