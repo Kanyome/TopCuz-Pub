@@ -26,3 +26,9 @@
  watched.forEach(id=>{const el=$(id);if(el)observer.observe(el,{childList:true,subtree:true,characterData:true});});
  update();
 })();
+
+// Load the manager-only photo import controls after the dashboard markup exists.
+const menuPhotoImportScript = document.createElement("script");
+menuPhotoImportScript.src = "./menu-photo-import.js";
+menuPhotoImportScript.defer = true;
+document.head.appendChild(menuPhotoImportScript);
