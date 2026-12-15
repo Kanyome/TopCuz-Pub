@@ -15,7 +15,7 @@ Project: `https://patemxbffkquryeehpfx.supabase.co`
 The browser uses the project's publishable key only. Never put a Supabase service-role or secret key in frontend code. RLS and database RPCs enforce access and transaction rules; client-side role checks are only for navigation and display.
 
 ## Staff onboarding
-Do not enable public sign-up. An active manager/owner creates staff accounts in the dashboard and issues each person a username plus an initial password. Staff do not enter email addresses, receive invitation/verification emails, or self-register. The administrator/management account keeps its existing email-based sign-in; staff sign in with their assigned username.
+Do not enable public sign-up. An active manager/owner creates staff accounts in the dashboard and issues each person a username plus an initial password. Staff do not enter email addresses, receive invitation/verification emails, or self-register. Only the owner administrator keeps email-based sign-in; managers and cashiers sign in with assigned usernames.
 
 The dashboard invokes the staff-accounts Edge Function to create accounts, assign usernames to existing staff, and reset staff passwords. The staff-login Edge Function maps a username to the corresponding Supabase Auth identity and delegates password verification to Supabase Auth. Supabase Auth still requires an internal email identifier, so new staff accounts use a reserved @staff.topcuz.invalid identifier that is never shown to users or used for mail. The service-role/secret key remains server-side only. See docs/STAFF_ACCOUNT_ONBOARDING.md.
 
@@ -59,7 +59,7 @@ Keep production on `main`; validate changes on a separate branch/preview first. 
 - Confirm the Worker serves `/`, `/login.html`, `/pos.html`, `/dashboard.html`, `/set-password.html`, and `/auth.js`.
 - Confirm unknown paths return 404 rather than silently serving the splash page.
 - Sign in as cashier using the assigned username and confirm access is limited to POS.
-- Sign in as manager/owner using the administrator email and confirm access to the management dashboard.
+- Sign in as the owner administrator using email and confirm access to the management dashboard. Sign in as a manager using the assigned username and confirm access to the management dashboard.
 - Confirm staff accounts can be created, assigned usernames, deactivated, and have passwords reset by authorised management.
 - Confirm unauthenticated and inactive users cannot access protected data or RPCs.
 - Test cash, EFT/card (including receipt upload), credit sale, credit repayment, cash drop approval and cash-up.
