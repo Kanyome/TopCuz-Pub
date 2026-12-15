@@ -48,7 +48,7 @@ Keep production on `main`; validate changes on a separate branch/preview first. 
 ## Release gates still open
 - Complete a clean-room migration export: the original baseline security/schema migration source files are not yet mirrored in this repository.
 - Apply the staff username migration and deploy staff-accounts (JWT verification on) and staff-login (JWT verification off, with server-side validation and Supabase Auth password verification). Keep public self-sign-up disabled. No SMTP or staff email redirects are required for staff accounts.
-- Run authenticated cashier and manager acceptance tests; there are currently no staff auth accounts in this project.
+- Run authenticated cashier and manager acceptance tests after assigning usernames to existing non-administrator staff accounts.
 - Confirm opening stock quantities before enabling stock tracking on any live menu item.
 - Review cash-up treatment of credit repayments. The current credit repayment screen does not record a payment method, while the cash-up calculation currently counts cash sales and drops only. Do not rely on cash-up reconciliation until the owner confirms the repayment method and the accounting logic is updated.
 - Agree and implement audited void/refund, purchase receiving, supplier and expense workflows before relying on those functions for accounting.
