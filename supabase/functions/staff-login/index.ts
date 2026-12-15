@@ -33,7 +33,7 @@ Deno.serve(async (req) => {
     }
     const admin = createClient(url, secret, { auth: { autoRefreshToken: false, persistSession: false } });
     const { data: profile, error: profileError } = await admin.from("staff_profiles")
-      .select("user_id,is_active").ilike("username", username).maybeSingle();
+      .select("user_id,is_active").eq("username", username).maybeSingle();
     if (profileError || !profile?.is_active) return respond({ error: "Invalid username or password." }, 401);
     const { data: roles, error: rolesError } = await admin.from("staff_roles").select("role").eq("user_id", profile.user_id);
     if (rolesError || !roles?.some((r) => ["cashier", "manager", "owner"].includes(r.role))) {
