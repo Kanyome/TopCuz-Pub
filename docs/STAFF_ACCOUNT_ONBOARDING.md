@@ -33,7 +33,7 @@ Deploy both functions to Supabase project patemxbffkquryeehpfx after reviewing t
     supabase functions deploy staff-login --project-ref patemxbffkquryeehpfx
 
 - staff-accounts: JWT verification must be enabled. It independently validates the caller's Auth token and active manager/owner role before creating accounts, assigning usernames, or resetting passwords.
-- staff-login: JWT verification must be disabled because the user is not signed in yet. It accepts only username/password, checks the active profile and role server-side, and delegates password verification to Supabase Auth.
+- staff-login: JWT verification must be disabled because the user is not signed in yet. It accepts only username/password, checks the active profile and role server-side, delegates password verification to Supabase Auth, and applies a server-side per-username/source-IP throttle (8 failed attempts per 15-minute window).
 - The Edge Functions require the platform-provided SUPABASE_URL, a server-side secret/service-role key, and SUPABASE_ANON_KEY (or supported publishable key) for the Auth password verification call.
 - Never put service-role/secret keys in browser JavaScript, HTML, GitHub, or Cloudflare public assets.
 - Do not enable public Auth sign-up.
