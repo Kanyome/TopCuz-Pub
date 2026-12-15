@@ -32,21 +32,36 @@ Deno.serve(async (req) => {
       return respond({ error: "Sign-in service is temporarily unavailable." }, 500);
     }
     const admin = createClient(url, secret, { auth: { autoRefreshToken: false, persistSession: false } });
+    const sourceIp = req.headers.get("cf-connecting-ip") ?? req.headers.get("x-real-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+    const keyBytes = new TextEncoder().encode(secret + "|" + username + "|" + sourceIp);
+    const keyDigest = await crypto.subtle.digest("SHA-256", keyBytes);
+    const attemptKey = Array.from(new Uint8Array(keyDigest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    const { data: allowed, error: throttleError } = await admin.rpc("topcuz_staff_login_throttle", { p_key_hash: attemptKey, p_action: "check" });
+    if (throttleError || allowed !== true) {
+      if (throttleError) console.error("Staff login throttle check failed:", throttleError);
+      return respond({ error: "Too many sign-in attempts or sign-in service unavailable. Try again later." }, 429);
+    }
+    const recordFailure = async () => {
+      const { error } = await admin.rpc("topcuz_staff_login_throttle", { p_key_hash: attemptKey, p_action: "failure" });
+      if (error) console.error("Could not record failed staff login attempt:", error);
+    };
     const { data: profile, error: profileError } = await admin.from("staff_profiles")
       .select("user_id,is_active").eq("username", username).maybeSingle();
-    if (profileError || !profile?.is_active) return respond({ error: "Invalid username or password." }, 401);
+    if (profileError || !profile?.is_active) { await recordFailure(); return respond({ error: "Invalid username or password." }, 401); }
     const { data: roles, error: rolesError } = await admin.from("staff_roles").select("role").eq("user_id", profile.user_id);
     if (rolesError || !roles?.some((r) => ["cashier", "manager", "owner"].includes(r.role))) {
-      return respond({ error: "Invalid username or password." }, 401);
+      await recordFailure(); return respond({ error: "Invalid username or password." }, 401);
     }
     const { data: authUser, error: authUserError } = await admin.auth.admin.getUserById(profile.user_id);
-    if (authUserError || !authUser.user?.email) return respond({ error: "Invalid username or password." }, 401);
+    if (authUserError || !authUser.user?.email) { await recordFailure(); return respond({ error: "Invalid username or password." }, 401); }
 
     // Supabase Auth performs the password verification and issues the normal signed session.
     // Do not return the internal Auth email to the browser.
     const publicClient = createClient(url, publicKey, { auth: { autoRefreshToken: false, persistSession: false } });
     const { data, error } = await publicClient.auth.signInWithPassword({ email: authUser.user.email, password });
-    if (error || !data.session) return respond({ error: "Invalid username or password." }, 401);
+    if (error || !data.session) { await recordFailure(); return respond({ error: "Invalid username or password." }, 401); }
+    const { error: clearThrottleError } = await admin.rpc("topcuz_staff_login_throttle", { p_key_hash: attemptKey, p_action: "success" });
+    if (clearThrottleError) console.error("Could not clear successful staff login throttle:", clearThrottleError);
     return respond({
       access_token: data.session.access_token,
       refresh_token: data.session.refresh_token,
