@@ -49,7 +49,7 @@ Deno.serve(async (req) => {
       .select("user_id,is_active").eq("username", username).maybeSingle();
     if (profileError || !profile?.is_active) { await recordFailure(); return respond({ error: "Invalid username or password." }, 401); }
     const { data: roles, error: rolesError } = await admin.from("staff_roles").select("role").eq("user_id", profile.user_id);
-    if (rolesError || !roles?.some((r) => ["cashier", "manager", "owner"].includes(r.role))) {
+    if (rolesError || !roles?.some((r) => ["cashier", "manager"].includes(r.role))) {
       await recordFailure(); return respond({ error: "Invalid username or password." }, 401);
     }
     const { data: authUser, error: authUserError } = await admin.auth.admin.getUserById(profile.user_id);
