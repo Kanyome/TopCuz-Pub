@@ -14,6 +14,8 @@ Project: `https://patemxbffkquryeehpfx.supabase.co`
 
 The browser uses the project's publishable key only. Never put a Supabase service-role or secret key in frontend code. RLS and database RPCs enforce access and transaction rules; client-side role checks are only for navigation and display.
 
+The browser connection is configured in `tenant-config.js`, loaded before `auth.js`. For a new customer installation, replace its project URL and publishable key with that customer's own project values. Each customer must own their Supabase organisation/project and their Cloudflare hosting account; the provider must not retain privileged access after handover. See `docs/CUSTOMER_OWNED_DEPLOYMENT_RUNBOOK.md`. The current migration folder is not yet a complete clean-room baseline, so do not bootstrap a new project from it until that baseline is reconstructed and tested.
+
 ## Staff onboarding
 Do not enable public sign-up. An active manager/owner creates staff accounts in the dashboard and issues each person a username plus an initial password. Staff do not enter email addresses, receive invitation/verification emails, or self-register. Only the owner administrator keeps email-based sign-in; managers and cashiers sign in with assigned usernames.
 

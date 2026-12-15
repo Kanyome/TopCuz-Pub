@@ -1,8 +1,15 @@
 // TopCuz Pub shared Supabase client and staff-session guard.
-// Publishable key is intended for browser use; never place a service-role key here.
-const TOPCUZ_SUPABASE_URL = "https://patemxbffkquryeehpfx.supabase.co";
-const TOPCUZ_SUPABASE_KEY = "sb_publishable_CYhNMTQMfm89ZEzUc2vpdA_Jq40sVn1";
-const topcuzClient = supabase.createClient(TOPCUZ_SUPABASE_URL, TOPCUZ_SUPABASE_KEY, {
+// The tenant-specific URL and publishable key are supplied by tenant-config.js.
+// Publishable keys are browser-safe; never place a service-role or secret key here.
+const topcuzConfig = window.TOPCUZ_CONFIG;
+if (!topcuzConfig || typeof topcuzConfig.supabaseUrl !== "string" || typeof topcuzConfig.supabasePublishableKey !== "string") {
+  throw new Error("This shop is not configured. Ask the shop owner to complete the TopCuz setup.");
+}
+const parsedSupabaseUrl = new URL(topcuzConfig.supabaseUrl);
+if (parsedSupabaseUrl.protocol !== "https:" || !parsedSupabaseUrl.hostname.endsWith(".supabase.co") || !topcuzConfig.supabasePublishableKey.startsWith("sb_publishable_")) {
+  throw new Error("The shop's Supabase connection settings are invalid.");
+}
+const topcuzClient = supabase.createClient(parsedSupabaseUrl.origin, topcuzConfig.supabasePublishableKey, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
 });
 

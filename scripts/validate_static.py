@@ -189,8 +189,12 @@ for page in PAGES:
     except Exception as exc:
         fail(f"HTML parser failed for {page}: {exc}")
 
-    if page in PROTECTED_PAGES and "./auth.js" not in path.read_text(encoding="utf-8"):
-        fail(f"{page} must load the shared auth.js guard/client")
+    if page in PROTECTED_PAGES:
+        page_source = path.read_text(encoding="utf-8")
+        config_index = page_source.find("./tenant-config.js")
+        auth_index = page_source.find("./auth.js")
+        if config_index < 0 or auth_index < 0 or config_index > auth_index:
+            fail(f"{page} must load tenant-config.js before the shared auth.js guard/client")
 
     for index, (script_type, code) in enumerate(parser.inline_scripts, start=1):
         suffix = ".mjs" if script_type == "module" else ".js"
@@ -207,7 +211,7 @@ for page in PAGES:
         finally:
             temp_path.unlink(missing_ok=True)
 
-browser_files = [ROOT / "auth.js", ROOT / "management.js", ROOT / "product-photos.js", ROOT / "system-control.js"] + [ROOT / page for page in PAGES]
+browser_files = [ROOT / "tenant-config.js", ROOT / "auth.js", ROOT / "management.js", ROOT / "product-photos.js", ROOT / "system-control.js"] + [ROOT / page for page in PAGES]
 management_script = ROOT / "management.js"
 system_control_script = ROOT / "system-control.js"
 if not system_control_script.is_file():
@@ -226,6 +230,14 @@ management_check = subprocess.run(
 )
 if management_check.returncode:
     fail(f"management.js syntax error: {management_check.stderr}")
+tenant_config_source = (ROOT / "tenant-config.js").read_text(encoding="utf-8")
+auth_source = (ROOT / "auth.js").read_text(encoding="utf-8")
+if "supabaseUrl" not in tenant_config_source or "supabasePublishableKey" not in tenant_config_source:
+    fail("tenant-config.js must provide a shop-specific Supabase URL and publishable key")
+if "patemxbffkquryeehpfx" in auth_source or re.search(r"sb_publishable_[A-Za-z0-9_-]{20,}", auth_source):
+    fail("auth.js must not hardcode a specific shop project URL or publishable key")
+if "window.TOPCUZ_CONFIG" not in auth_source or "new URL(topcuzConfig.supabaseUrl)" not in auth_source:
+    fail("auth.js must initialise from the validated tenant-specific configuration")
 dashboard_source = (ROOT / "dashboard.html").read_text(encoding="utf-8")
 login_source = (ROOT / "login.html").read_text(encoding="utf-8")
 staff_accounts_source = (ROOT / "supabase/functions/staff-accounts/index.ts").read_text(encoding="utf-8")
@@ -258,10 +270,18 @@ for path in browser_files:
         if re.search(pattern, source, re.IGNORECASE):
             fail(f"possible privileged Supabase credential in browser file: {path.name}")
 
+for script_path in (ROOT / "tenant-config.js", ROOT / "auth.js"):
+    syntax_check = subprocess.run(
+        ["node", "--check", str(script_path)],
+        capture_output=True, text=True, check=False
+    )
+    if syntax_check.returncode:
+        fail(f"{script_path.name} JavaScript syntax error: {syntax_check.stderr}")
+
 if "configureAutoRefresh" not in system_control_source or "window.setInterval" not in system_control_source:
     fail("saved dashboard refresh interval must activate an automatic refresh timer")
 if "document.visibilityState" not in system_control_source:
     fail("automatic dashboard refresh must pause while the page is hidden")
 
-print("PASS: Wrangler config, asset exclusions, required pages, shared auth references, and inline JavaScript syntax.")
+print("PASS: Wrangler config, asset exclusions, required pages, tenant config ordering, shared auth references, and inline JavaScript syntax.")
 print("NOTE: This is a static gate; it does not replace authenticated POS/database acceptance tests.")
