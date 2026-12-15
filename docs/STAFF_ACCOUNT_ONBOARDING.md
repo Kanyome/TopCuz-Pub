@@ -17,11 +17,11 @@ Supabase Auth uses an email identifier for its password-grant API. To support us
 
 The public staff-login Edge Function looks up the username in staff_profiles, checks that the profile is active and has an allowed staff role, then asks Supabase Auth to verify the supplied password and issue a normal Supabase session. It returns only the session tokens, not the internal email identifier. Invalid usernames and passwords receive the same response.
 
-Existing staff accounts that already have real Auth emails can be assigned a username in the Staff & roles table. Their existing Auth identity and password remain unchanged; after assignment they can sign in using their username. Only the owner administrator uses email sign-in. Manager accounts, like cashier accounts, must be assigned usernames and use username/password sign-in.
+Existing staff accounts that already have real Auth emails can be assigned a username in the Staff & roles table. Their existing Auth identity remains unchanged; after assignment they can sign in using their username. If an existing password does not meet the 8–128 character mixed-character policy, management must reset it before the staff member can sign in. Only the owner administrator uses email sign-in. Manager accounts, like cashier accounts, must be assigned usernames and use username/password sign-in.
 
 ## Database migration
 
-The migration supabase/migrations/20261215120000_add_staff_usernames.sql adds a nullable username field and a case-insensitive unique index to the existing staff_profiles table. Existing profiles are not assigned guessed usernames. Management must assign each non-administrator's username from the dashboard before username login will work.
+The migration supabase/migrations/20261215120000_add_staff_usernames.sql adds a nullable username field and a case-insensitive unique index to the existing staff_profiles table. Existing profiles are not assigned guessed usernames. Management must assign each manager and cashier a username from the dashboard before username login will work.
 
 Do not create a parallel profiles table. Existing staff_profiles, staff_roles, role guards, and RLS remain the source of staff identity and permissions.
 
@@ -44,8 +44,8 @@ The previous staff-invite email function is no longer used by the dashboard. Ret
 
 1. Apply the username migration only after reviewing the SQL and confirming a backup/rollback plan.
 2. Deploy staff-accounts and staff-login.
-3. Keep the current administrator/management email account as the administrative login.
-4. Sign in as management and assign usernames to existing cashier accounts. Do not guess or auto-generate usernames.
+3. Keep the owner administrator on the existing email-based login. Managers and cashiers must be assigned usernames.
+4. Sign in as management and assign usernames to existing cashier and manager accounts. Do not guess or auto-generate usernames.
 5. Give each staff member their username and initial password through a secure channel.
 6. New staff accounts are created in the dashboard; select only the role that management has authorised.
 7. Do not change or delete existing Auth users during rollout.
