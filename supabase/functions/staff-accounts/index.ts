@@ -70,7 +70,7 @@ Deno.serve(async (req) => {
       if (!["cashier", "manager"].includes(role)) return respond({ error: "Choose Cashier or Manager." }, 400);
       if (actorRole !== "owner" && role !== "cashier") return respond({ error: "Managers may create cashier accounts only." }, 403);
 
-      const { data: existing } = await admin.from("staff_profiles").select("user_id").ilike("username", username).maybeSingle();
+      const { data: existing } = await admin.from("staff_profiles").select("user_id").eq("username", username).maybeSingle();
       if (existing) return respond({ error: "That username is already in use." }, 409);
 
       // Supabase Auth requires an email identifier internally. This reserved .invalid address is
@@ -131,7 +131,7 @@ Deno.serve(async (req) => {
     if (action === "set_username") {
       if (!validUsername(payload.username)) return respond({ error: "Username must be 3–30 characters: letters, numbers, dots, underscores or hyphens." }, 400);
       const username = payload.username.trim().toLowerCase();
-      const { data: conflict } = await admin.from("staff_profiles").select("user_id").ilike("username", username).neq("user_id", targetId).maybeSingle();
+      const { data: conflict } = await admin.from("staff_profiles").select("user_id").eq("username", username).neq("user_id", targetId).maybeSingle();
       if (conflict) return respond({ error: "That username is already in use." }, 409);
       const { error } = await admin.from("staff_profiles").update({ username, updated_at: new Date().toISOString() }).eq("user_id", targetId);
       if (error) return respond({ error: "Could not save this username." }, 400);
