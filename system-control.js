@@ -10,10 +10,10 @@
  const style=document.createElement("style");
  style.textContent='.system-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}#system .card label{display:block;font-weight:650;margin:12px 0;color:#655748}#system .card input,#system .card select{display:block;width:100%;margin-top:6px}#system .card button{margin:8px 8px 0 0;background:#21170f;color:#f6d991;border-color:#70552f}#system .muted{color:#766b60;font-size:12px;line-height:1.5}@media(max-width:650px){.system-columns{grid-template-columns:1fr}}';
  document.head.appendChild(style);
- nav.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===nav));document.querySelectorAll(".panel-content section").forEach(x=>x.classList.toggle("active",x===section));if(typeof closeSidebar==="function")closeSidebar();};
+ nav.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===nav));document.querySelectorAll(".panel-content section").forEach(x=>x.classList.toggle("active",x===section));if(typeof closeSidebar==="function")closeSidebar();if(typeof window.showTopcuzToast==="function")window.showTopcuzToast("Management-only settings. Changes are saved to Supabase and recorded in the audit trail. Currency, timezone and staff permissions remain locked.","warning");};
  const db=topcuzClient;
  let staff=null,refreshTimer=null,healthRunning=false,refreshRunning=false;
- function say(message){const e=$("sysMessage");e.hidden=false;e.textContent=message;}
+ function say(message){if(typeof window.showTopcuzToast==="function"){const type=/could not|failed|error|invalid|needs review/i.test(message)?"error":/saved|recorded|connected/i.test(message)?"success":"info";window.showTopcuzToast(message,type);return;}const e=$("sysMessage");e.hidden=false;e.textContent=message;}
  function configureAutoRefresh(seconds){
   if(refreshTimer!==null){window.clearInterval(refreshTimer);refreshTimer=null;}
   const interval=Number(seconds);
