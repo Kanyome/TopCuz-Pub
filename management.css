@@ -79,3 +79,20 @@ tr:hover td{background:#ffffff06}
 @media(max-width:900px){.sidebar{background:linear-gradient(180deg,#10281f,#091a13);border-right:1px solid #6e623e}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){header{padding:12px;gap:8px}header h1{font-size:16px}header #manager{width:100%;order:3}.wrap{padding:10px}.metric{padding:13px;min-height:92px}.metric strong{font-size:20px}.command-hero,.command-tasks{padding:16px}.command-actions{grid-template-columns:1fr 1fr}.task-row{align-items:flex-start}.panel-content h2{font-size:23px}.toolbar>*{width:100%;max-width:none}.scroll{max-width:100%}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Action-triggered management notifications */
+.toast-region{position:fixed;z-index:9999;top:18px;right:18px;width:min(410px,calc(100vw - 28px));display:grid;gap:10px;pointer-events:none}
+.toast{display:flex;align-items:flex-start;gap:11px;padding:14px 14px 14px 13px;border:1px solid #54715b;border-radius:14px;background:linear-gradient(145deg,#173326,#0c1c14);color:#f5f0e5;box-shadow:0 18px 48px #0009;pointer-events:auto;animation:toastEnter .22s ease-out}
+.toast-icon{display:grid;place-items:center;flex:none;width:23px;height:23px;border-radius:50%;font-weight:900;background:#2e6848;color:#d7f7df}
+.toast-copy{font-size:13px;line-height:1.5;flex:1;overflow-wrap:anywhere}
+.toast-close{flex:none;padding:0 3px!important;border:0!important;background:transparent!important;color:#d9e3d9!important;font-size:21px;line-height:1;box-shadow:none!important}
+.toast-warning{border-color:#a17d3f;background:linear-gradient(145deg,#49371b,#261d12)}
+.toast-warning .toast-icon{background:#88652d;color:#ffedbd}
+.toast-error{border-color:#a65b50;background:linear-gradient(145deg,#48231e,#241512)}
+.toast-error .toast-icon{background:#9b4338;color:#ffe1d9}
+.toast-success{border-color:#477e5a}
+.toast-success .toast-icon{background:#28623e;color:#d7f7df}
+.toast-leave{opacity:0;transform:translateX(14px);transition:opacity .18s,transform .18s}
+@keyframes toastEnter{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:translateX(0)}}
+@media(max-width:560px){.toast-region{top:10px;right:10px;width:calc(100vw - 20px)}.toast{padding:12px}}
+@media(prefers-reduced-motion:reduce){.toast{animation:none}.toast-leave{transition:none}}
