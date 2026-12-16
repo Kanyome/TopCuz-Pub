@@ -58,9 +58,10 @@ showReset.addEventListener("click",()=>{resetPanel.hidden=!resetPanel.hidden;});
 requestForm.addEventListener("submit",async e=>{
  e.preventDefault();const send=document.getElementById("sendOtp");send.disabled=true;send.textContent="Sending code…";msg.textContent="";msg.style.color="#ffb4a9";
  try{
-  const {error}=await topcuzClient.auth.signInWithOtp({email:ADMIN_EMAIL,options:{shouldCreateUser:false}});
+  const recoveryUrl=new URL("/set-password.html",window.location.origin).toString();
+  const {error}=await topcuzClient.auth.resetPasswordForEmail(ADMIN_EMAIL,{redirectTo:recoveryUrl});
   if(error)throw error;
-  requestForm.hidden=true;verifyForm.hidden=false;msg.style.color="#b9e4bd";msg.textContent="If the administrator account is registered, a one-time code has been sent. Check your inbox and spam folder.";
+  requestForm.hidden=true;verifyForm.hidden=false;msg.style.color="#b9e4bd";msg.textContent="A recovery email has been requested. If your email template sends a six-digit code, enter it here. Otherwise, open the secure reset link in the email.";
  }catch(err){msg.textContent="We couldn't send the code right now. Please wait before trying again."; }
  finally{send.disabled=false;send.textContent="Email me a one-time code";}
 });
@@ -71,7 +72,7 @@ verifyForm.addEventListener("submit",async e=>{
  if(password!==confirm){msg.textContent="The passcodes do not match.";return;}
  save.disabled=true;save.textContent="Verifying…";msg.textContent="";
  try{
-  const {error:otpError}=await topcuzClient.auth.verifyOtp({email:ADMIN_EMAIL,token:otp,type:"email"});
+  const {error:otpError}=await topcuzClient.auth.verifyOtp({email:ADMIN_EMAIL,token:otp,type:"recovery"});
   if(otpError)throw otpError;
   const staff=await topcuzGetStaff();
   if(staff.role!=="owner"||staff.user.email?.toLowerCase()!==ADMIN_EMAIL){await topcuzClient.auth.signOut();throw new Error("This email is not assigned to the active owner administrator.");}
