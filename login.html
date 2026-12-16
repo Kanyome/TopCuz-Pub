@@ -12,6 +12,25 @@ button{width:100%;padding:14px;border:0;border-radius:12px;background:linear-gra
 </style></head><body><main class="card"><div class="brand">TOPCUZ</div><div class="sub">PUB</div><h1>Staff sign in</h1><p class="hint">Secure access for authorised team members</p>
 <form id="loginForm"><label for="loginId">Username</label><input id="loginId" type="text" autocomplete="username" required placeholder="Your assigned username"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required placeholder="Your password"><button id="submit" type="submit">Sign in securely</button></form>
 <div class="foot" style="margin-top:14px">Administrator? Sign in with your administrator email address in the username field.</div>
+<button class="secondary" id="showReset" type="button">Forgot Admin passcode?</button>
+<section id="resetPanel" hidden aria-labelledby="resetTitle">
+<h1 id="resetTitle" style="margin-top:22px">Reset Admin passcode</h1>
+<p class="hint">We'll email a one-time code to the registered administrator address.</p>
+<form id="otpRequestForm">
+<label for="adminEmail">Administrator email</label>
+<input id="adminEmail" type="email" value="kanyome11@outlook.com" readonly autocomplete="email">
+<button id="sendOtp" type="submit">Email me a one-time code</button>
+</form>
+<form id="otpVerifyForm" hidden>
+<label for="otpCode">Six-digit email code</label>
+<input id="otpCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="Enter the code from your email">
+<label for="newAdminPasscode">New Admin passcode</label>
+<input id="newAdminPasscode" type="password" autocomplete="new-password" minlength="12" required placeholder="At least 12 characters">
+<label for="confirmAdminPasscode">Confirm new Admin passcode</label>
+<input id="confirmAdminPasscode" type="password" autocomplete="new-password" minlength="12" required placeholder="Enter it again">
+<button id="savePasscode" type="submit">Verify code and save passcode</button>
+</form>
+</section>
 
 <div class="msg" id="message" role="status" aria-live="polite"></div><div class="foot">Staff profiles and roles are assigned by management. Public registration is closed.</div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./tenant-config.js"></script><script src="./auth.js"></script>
@@ -33,4 +52,35 @@ try{
 }catch(err){await topcuzClient.auth.signOut();msg.textContent=err.message||"Invalid username or password. Contact the administrator."}
 finally{btn.disabled=false;btn.textContent="Sign in securely"}});
 
+const resetPanel=document.getElementById("resetPanel"),showReset=document.getElementById("showReset"),requestForm=document.getElementById("otpRequestForm"),verifyForm=document.getElementById("otpVerifyForm");
+const ADMIN_EMAIL="kanyome11@outlook.com";
+showReset.addEventListener("click",()=>{resetPanel.hidden=!resetPanel.hidden;});
+requestForm.addEventListener("submit",async e=>{
+ e.preventDefault();const send=document.getElementById("sendOtp");send.disabled=true;send.textContent="Sending code…";msg.textContent="";msg.style.color="#ffb4a9";
+ try{
+  const {error}=await topcuzClient.auth.signInWithOtp({email:ADMIN_EMAIL,options:{shouldCreateUser:false}});
+  if(error)throw error;
+  requestForm.hidden=true;verifyForm.hidden=false;msg.style.color="#b9e4bd";msg.textContent="If the administrator account is registered, a one-time code has been sent. Check your inbox and spam folder.";
+ }catch(err){msg.textContent="We couldn't send the code right now. Please wait before trying again."; }
+ finally{send.disabled=false;send.textContent="Email me a one-time code";}
+});
+verifyForm.addEventListener("submit",async e=>{
+ e.preventDefault();const save=document.getElementById("savePasscode"),otp=document.getElementById("otpCode").value.trim(),password=document.getElementById("newAdminPasscode").value,confirm=document.getElementById("confirmAdminPasscode").value;
+ if(!/^\d{6}$/.test(otp)){msg.textContent="Enter the six-digit code from your email.";return;}
+ if(password.length<12){msg.textContent="Use a passcode with at least 12 characters.";return;}
+ if(password!==confirm){msg.textContent="The passcodes do not match.";return;}
+ save.disabled=true;save.textContent="Verifying…";msg.textContent="";
+ try{
+  const {error:otpError}=await topcuzClient.auth.verifyOtp({email:ADMIN_EMAIL,token:otp,type:"email"});
+  if(otpError)throw otpError;
+  const staff=await topcuzGetStaff();
+  if(staff.role!=="owner"||staff.user.email?.toLowerCase()!==ADMIN_EMAIL){await topcuzClient.auth.signOut();throw new Error("This email is not assigned to the active owner administrator.");}
+  const {error:updateError}=await topcuzClient.auth.updateUser({password});
+  if(updateError)throw updateError;
+  await topcuzClient.auth.signOut();
+  verifyForm.reset();requestForm.reset();verifyForm.hidden=true;requestForm.hidden=false;resetPanel.hidden=true;
+  msg.style.color="#b9e4bd";msg.textContent="Admin passcode updated. Sign in using your new passcode.";
+ }catch(err){await topcuzClient.auth.signOut();msg.textContent=err.message==="This email is not assigned to the active owner administrator."?err.message:"The code could not be verified or the passcode could not be updated. Request a fresh code and try again.";}
+ finally{save.disabled=false;save.textContent="Verify code and save passcode";}
+});
 </script></body></html>
