@@ -48,7 +48,7 @@ try{
   if(!data?.access_token||!data?.refresh_token)throw new Error("The sign-in service returned an incomplete session.");
   const {error:sessionError}=await topcuzClient.auth.setSession({access_token:data.access_token,refresh_token:data.refresh_token});if(sessionError)throw sessionError;
  }
- const staff=await topcuzGetStaff();if(adminEmailLogin&&staff.role!=="owner"){await topcuzClient.auth.signOut();throw new Error("Only the owner administrator signs in with email. Use your assigned username.");}location.replace(staff.role==="cashier"?"./pos.html":"./dashboard.html");
+ const staff=await topcuzGetStaff();if(adminEmailLogin&&!["owner","manager"].includes(staff.role)){await topcuzClient.auth.signOut();throw new Error("Email sign-in is limited to active management accounts. Use your assigned username for cashier access.");}location.replace(staff.role==="cashier"?"./pos.html":"./dashboard.html");
 }catch(err){await topcuzClient.auth.signOut();msg.textContent=err.message||"Invalid username or password. Contact the administrator."}
 finally{btn.disabled=false;btn.textContent="Sign in securely"}});
 
