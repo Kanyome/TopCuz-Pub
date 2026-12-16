@@ -1,11 +1,14 @@
 # Keep the Worker deployment limited to browser-facing application assets.
-# Do not publish repository documentation, database migrations, or server functions.
+# Do not publish repository documentation, dependencies, database migrations, or server functions.
 README.md
 *.md
 docs/
 supabase/
 .github/
 .git/
+node_modules/
+.wrangler/
+coverage/
 wrangler.jsonc
 wrangler.toml
 package.json
