@@ -117,7 +117,7 @@ header button{background:linear-gradient(120deg,#173a55,#0a2034)!important;color
 .racing-meta{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
 .racing-meta span{border:1px solid #47728e;background:#061728bb;border-radius:30px;padding:6px 11px;color:#d6e9f6;font-size:10px;font-weight:800;letter-spacing:1px}
 .racing-hero-flags{position:absolute;z-index:1;inset:15px 20px auto;display:flex;justify-content:space-between;font-size:28px;filter:drop-shadow(0 0 10px #fff5)}
-.racing-track{position:absolute;left:-5%;right:-5%;bottom:-42px;height:65px;transform:rotate(-2deg);border-top:2px solid #8eb6d566;background:repeating-linear-gradient(90deg,#102a3c 0 34px,#d5e0e8 35px 53px,#102a3c 54px 88px);opacity:.22}
+.racing-track{position:absolute;left:-5%;right:-5%;bottom:-5px;height:65px;transform:rotate(-2deg);border-top:2px solid #8eb6d566;background:repeating-linear-gradient(90deg,#102a3c55 0 34px,#d5e0e855 35px 53px,#102a3c55 54px 88px);opacity:1}
 .grid{gap:13px!important}
 .card{background:linear-gradient(145deg,#0b2133,#071321)!important;border:1px solid #2c5876!important;color:#eaf4fb!important;box-shadow:inset 0 1px #8dccff18,0 12px 28px #0004!important}
 .metric{border-color:#315e7b!important;min-height:110px}
@@ -179,7 +179,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   position:absolute;
   z-index:2;
   left:-64px;
-  bottom:5px;
+  bottom:8px;
   display:block;
   font-size:36px;
   line-height:1;
