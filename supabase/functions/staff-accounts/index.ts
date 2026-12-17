@@ -68,7 +68,8 @@ Deno.serve(async (req) => {
       if (!username) return respond({ error: "Username must be 3–30 characters: letters, numbers, dots, underscores or hyphens." }, 400);
       if (!validPassword(password)) return respond({ error: "Password must be 8–128 characters and include uppercase, lowercase and a number." }, 400);
       if (!["cashier", "manager"].includes(role)) return respond({ error: "Choose Cashier or Manager." }, 400);
-      if (actorRole !== "owner" && role !== "cashier") return respond({ error: "Managers may create cashier accounts only." }, 403);
+      // Active managers and owners may create both cashier and manager accounts.
+      if (!["owner", "manager"].includes(actorRole)) return respond({ error: "Active management access is required." }, 403);
 
       const { data: existing } = await admin.from("staff_profiles").select("user_id").eq("username", username).maybeSingle();
       if (existing) return respond({ error: "That username is already in use." }, 409);
