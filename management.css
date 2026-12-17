@@ -96,3 +96,77 @@ tr:hover td{background:#ffffff06}
 @keyframes toastEnter{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:translateX(0)}}
 @media(max-width:560px){.toast-region{top:10px;right:10px;width:calc(100vw - 20px)}.toast{padding:12px}}
 @media(prefers-reduced-motion:reduce){.toast{animation:none}.toast-leave{transition:none}}
+
+
+/* Car Chase Dashboard visual direction — integrated with live TopCuz workflows */
+:root{color-scheme:dark;--bg:#030c16;--card:#081a2c;--ink:#f2f8ff;--mut:#9bb3cb;--line:#245477;--gold:#ffd16a;--dark:#050e1b;--navy:#050e1b;--panel:#081a2c}
+html,body{background:#030c16!important;color:#f2f8ff!important}
+body{background:radial-gradient(ellipse at 78% -12%,#123653 0,transparent 38%),linear-gradient(150deg,#030c16,#061625 55%,#030a13)!important}
+header{background:linear-gradient(110deg,#030b16f2,#0a2033f2)!important;border-bottom:1px solid #d4a94e80!important;box-shadow:0 12px 38px #0008!important;backdrop-filter:blur(18px)}
+header .brand-logo{color:#ffe3a6!important;text-shadow:0 0 15px #f6af48!important}
+header h1{color:#ffd16a!important}
+header #manager{color:#c5d9eb!important}
+header button{background:linear-gradient(120deg,#173a55,#0a2034)!important;color:#f2f8ff!important;border:1px solid #376486!important}
+.wrap{max-width:1760px!important;padding:clamp(12px,2vw,28px)!important}
+.racing-hero{height:210px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;margin:0 0 18px;border:1px solid #315c7c;border-bottom:2px solid #d49b32;border-radius:18px;background:radial-gradient(ellipse at 50% 0%,#19466a 0,#0a2136 43%,#050e1b 100%);box-shadow:inset 0 0 55px #07101f,0 14px 35px #0006}
+.racing-hero:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 46px,#6cb6e10b 47px 49px,transparent 50px 94px),linear-gradient(90deg,#020a14d9,transparent 30%,transparent 70%,#020a14d9)}
+.racing-hero-copy{position:relative;z-index:2;padding:20px 16px}
+.racing-kicker{font-size:11px;letter-spacing:4px;font-weight:900;color:#a8c8df}
+.racing-hero h2{margin:9px 0 5px!important;font:italic 900 clamp(28px,4.8vw,54px)/1 Georgia,serif!important;letter-spacing:1px!important;color:#ffe1a0!important;text-shadow:2px 3px #53270d,0 0 20px #ffba6177!important}
+.racing-hero p{margin:8px 0 13px;color:#f1f6fb;font-size:clamp(12px,1.6vw,17px);font-weight:800;letter-spacing:2px}
+.racing-meta{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.racing-meta span{border:1px solid #47728e;background:#061728bb;border-radius:30px;padding:6px 11px;color:#d6e9f6;font-size:10px;font-weight:800;letter-spacing:1px}
+.racing-hero-flags{position:absolute;z-index:1;inset:15px 20px auto;display:flex;justify-content:space-between;font-size:28px;filter:drop-shadow(0 0 10px #fff5)}
+.racing-track{position:absolute;left:-5%;right:-5%;bottom:-42px;height:65px;transform:rotate(-2deg);border-top:2px solid #8eb6d566;background:repeating-linear-gradient(90deg,#102a3c 0 34px,#d5e0e8 35px 53px,#102a3c 54px 88px);opacity:.22}
+.grid{gap:13px!important}
+.card{background:linear-gradient(145deg,#0b2133,#071321)!important;border:1px solid #2c5876!important;color:#eaf4fb!important;box-shadow:inset 0 1px #8dccff18,0 12px 28px #0004!important}
+.metric{border-color:#315e7b!important;min-height:110px}
+.metric:after{background:radial-gradient(circle,#ffd16a22,transparent 70%)!important}
+.metric small{color:#a9c3d6!important;letter-spacing:.12em!important}
+.metric strong{color:#ffd16a!important;font-family:Georgia,serif!important;text-shadow:0 0 16px #ffca5b22}
+.layout{grid-template-columns:236px minmax(0,1fr)!important;gap:16px!important}
+.sidebar{top:88px!important;background:linear-gradient(155deg,#061625,#040b16 70%,#180e29)!important;border:1px solid #315b79!important;border-radius:16px!important;box-shadow:4px 0 25px #04000f!important;padding:13px 10px!important}
+.sidebar:before{display:none!important}
+.side-brand{text-align:center;padding:7px 5px 18px;margin-bottom:8px;border-bottom:1px solid #31506a}
+.side-crest{width:70px;height:70px;margin:0 auto 10px;border:2px solid #ffd16a;border-radius:50%;display:grid;place-items:center;color:#ffe3a6;font:bold 31px Georgia,serif;text-shadow:0 0 15px #f6af48;box-shadow:0 0 17px #efae4e55}
+.side-brand strong{display:block;font-size:19px;letter-spacing:1px;color:#f2f8ff}
+.side-brand strong span{color:#ffd16a}
+.side-brand small{display:block;margin-top:5px;color:#9bb3cb;font-size:9px;letter-spacing:2px}
+.side-section-label{padding:8px 12px 6px;color:#7fa1b9;font-size:9px;letter-spacing:2px;font-weight:900}
+.sidebar button{display:flex!important;align-items:center;gap:11px;background:linear-gradient(120deg,#0b1c2a,#060e1b)!important;border:1px solid #203950!important;color:#e6ecf4!important;text-align:left;padding:12px!important;border-radius:9px!important;margin:3px 0!important;font-weight:650}
+.sidebar button:hover{border-color:#6a8b9d!important;color:#fff!important}
+.sidebar button.active{background:linear-gradient(110deg,#e8aa25,#785014)!important;color:#fff!important;border-color:#ffe282!important;box-shadow:0 0 16px #dca32955!important}
+.nav-ico{font-size:18px;width:23px;text-align:center;color:#ffd16a}
+.sidebar button.active .nav-ico{color:#fff}
+.side-edition{margin-top:20px;padding:18px 6px 8px;text-align:center;border-top:1px solid #4b285e;color:#ffcb68}
+.side-edition strong{display:block;font:700 13px Georgia,serif;letter-spacing:2px}
+.side-edition small{display:block;margin-top:5px;font-size:8px;letter-spacing:1px;color:#9bb3cb}
+.panel-content h2{color:#ffd16a!important;font:700 clamp(23px,2vw,30px) Georgia,serif!important}
+.chart-card,.health-card,.insight-panel{background:linear-gradient(140deg,#0b2133,#071321)!important;border:1px solid #36627e!important;color:#f2f8ff!important;box-shadow:inset 0 1px #8dccff22,0 12px 30px #0005!important}
+.chart-card h3,.health-card h3,.insight-panel h3{color:#ffd16a!important}
+.subtle,.chart-legend{color:#9bb3cb!important}
+.health-ring:before{background:#081a2c!important}
+.health-ring strong{color:#ffd16a!important}
+.insight-list li{background:#071728!important;border-color:#1b3b53!important;color:#d6e5f0!important}
+.insight-list li.alert{border-color:#a65b46!important;color:#ffd0bf!important}
+.insight-list li.good{border-color:#28734b!important;color:#b8f5cb!important}
+.command-hero,.command-tasks{background:linear-gradient(140deg,#0b2133,#071321)!important;border:1px solid #36627e!important;color:#f2f8ff!important}
+.command-title{color:#ffe1a0!important}
+.command-copy,.command-kicker{color:#9bb3cb!important}
+.command-chip{background:#102a3b!important;border-color:#315b79!important;color:#d6e9f6!important}
+.command-actions button{background:linear-gradient(110deg,#e8aa25,#785014)!important;border-color:#ffe282!important;color:#fff!important}
+.task-row{border-color:#244254!important}
+.task-row strong{color:#f2f8ff!important}
+.task-row small{color:#9bb3cb!important}
+.task-count{background:#102a3b!important;color:#ffd16a!important}
+.toolbar input,.toolbar select,.toolbar label input,.panel-content input,.panel-content select{background:#05121f!important;border:1px solid #47708a!important;color:#f3f3fa!important;border-radius:8px}
+.toolbar button,.card button,.panel-content button{background:linear-gradient(120deg,#173a55,#0a2034)!important;color:#f2f8ff!important;border:1px solid #376486!important}
+.toolbar button:hover,.card button:hover,.panel-content button:hover{border-color:#ffd16a!important}
+.scroll{background:#071321!important;border:1px solid #315b79!important}
+table{background:transparent!important;color:#eaf4fb!important}
+th{background:#102a3b!important;color:#d5e6f5!important;border-color:#24465f!important}
+td{color:#c7d5e2!important;border-color:#1e3950!important}
+.notice{background:#352b19!important;color:#ffe4a3!important;border:1px solid #88652d!important}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #ffd16a!important;outline-offset:2px}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)!important}.sidebar{background:linear-gradient(180deg,#061625,#040b16)!important}.racing-hero{height:185px}.side-brand{display:block!important}.side-crest{width:60px;height:60px}}
+@media(max-width:560px){.racing-hero{height:180px;border-radius:13px}.racing-hero-flags{font-size:20px;inset:10px 10px auto}.racing-kicker{font-size:9px;letter-spacing:2px}.racing-meta span{font-size:8px;padding:5px 8px}.side-edition{display:none}.side-brand{padding-bottom:13px}}
