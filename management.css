@@ -170,3 +170,32 @@ td{color:#c7d5e2!important;border-color:#1e3950!important}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #ffd16a!important;outline-offset:2px}
 @media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)!important}.sidebar{background:linear-gradient(180deg,#061625,#040b16)!important}.racing-hero{height:185px}.side-brand{display:block!important}.side-crest{width:60px;height:60px}}
 @media(max-width:560px){.racing-hero{height:180px;border-radius:13px}.racing-hero-flags{font-size:20px;inset:10px 10px auto}.racing-kicker{font-size:9px;letter-spacing:2px}.racing-meta span{font-size:8px;padding:5px 8px}.side-edition{display:none}.side-brand{padding-bottom:13px}}
+
+
+/* Animated racing car — Car Chase dashboard reference */
+.racing-track{isolation:isolate}
+.racing-track::after{
+  content:"🏎️";
+  position:absolute;
+  z-index:2;
+  left:-64px;
+  bottom:5px;
+  display:block;
+  font-size:36px;
+  line-height:1;
+  opacity:.98;
+  filter:drop-shadow(0 0 7px #ffd16a99);
+  animation:topcuz-race-car-lap 8s linear infinite;
+  will-change:transform;
+  pointer-events:none;
+}
+@keyframes topcuz-race-car-lap{
+  from{transform:translateX(0) translateY(0)}
+  18%{transform:translateX(18vw) translateY(-3px)}
+  42%{transform:translateX(42vw) translateY(1px)}
+  67%{transform:translateX(67vw) translateY(-2px)}
+  to{transform:translateX(calc(100vw + 150px)) translateY(0)}
+}
+@media(prefers-reduced-motion:reduce){
+  .racing-track::after{animation:none;left:calc(50% - 18px);transform:none}
+}
