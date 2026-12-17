@@ -67,7 +67,7 @@ function renderManagerOverview(allSales,items,todays){
  $("overviewRevenue").textContent=money(todays.reduce((n,x)=>n+Number(x.total||0),0));
  $("overviewTransactions").textContent=String(todays.length);
  $("overviewCash").textContent=money(cash);
- const alerts=items.filter(x=>x.track_stock&&Number(x.stock_qty||0)<=Number(x.low_stock_threshold||0));
+ const alerts=items.filter(x=>Number(x.stock_qty||0)<=0||(x.track_stock&&Number(x.stock_qty||0)<=Number(x.low_stock_threshold||0)));
  $("overviewStockAlerts").textContent=String(alerts.length);
  const recent=[...allSales].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,5);
  $("overviewRecentSales").innerHTML=recent.length?recent.map(x=>'<li><span>Sale #'+esc(x.sale_no??"—")+'<br><small class="muted-line">'+esc(x.customer||x.cashier||"POS sale")+'</small></span><strong>'+money(x.total)+'</strong></li>').join(""):'<li class="muted-line">No sales recorded yet.</li>';
