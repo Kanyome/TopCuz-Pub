@@ -1,16 +1,21 @@
 <!doctype html>
-<html lang="<!-- figma:lang -->">
+<html lang="en">
   <head>
-    <!-- figma:head-start -->
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title><!-- figma:title --></title>
-    <!-- figma:head-end -->
+    <meta name="theme-color" content="#080d17" />
+    <title>TopCuz Pub | Manager Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../../tenant-config.js"></script>
+    <script src="../../auth.js"></script>
+    <script>
+      window.__TOPCUZ_CLIENT__ = topcuzClient;
+      window.__TOPCUZ_REQUIRE_STAFF__ = topcuzRequireStaff;
+      window.__TOPCUZ_SIGN_OUT__ = topcuzSignOut;
+    </script>
   </head>
   <body>
-    <!-- figma:body-start -->
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-    <!-- figma:body-end -->
+    <script type="module" src="./src/main.tsx"></script>
   </body>
 </html>
