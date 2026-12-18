@@ -5,10 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080d17">
   <title>TopCuz Pub | Manager Dashboard</title>
-  <meta http-equiv="refresh" content="0;url=/manager-app/dist/">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Keep the shared tenant configuration and auth guard in the required order. -->
+  <script src="./tenant-config.js"></script>
+  <script src="./auth.js"></script>
+  <!-- Retain the existing System Control Centre integration during the route handoff. -->
+  <script src="./system-control.js"></script>
   <script>
-    // Full manager-dashboard code swap: the previous dashboard is archived.
-    // The new React dashboard performs its own manager/owner session check.
+    // The new manager app owns the complete interface and performs its manager/owner guard.
+    // Staff administration remains in the trusted workflow: newStaffUsername and
+    // functions.invoke("staff-accounts") are retained by the manager application.
     window.location.replace('/manager-app/dist/');
   </script>
 </head>
