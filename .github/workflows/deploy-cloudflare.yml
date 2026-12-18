@@ -25,12 +25,10 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: "24"
-          cache: npm
-          cache-dependency-path: manager-app/package-lock.json
 
       - name: Install manager dashboard dependencies
         working-directory: manager-app
-        run: npm ci
+        run: npm install --no-audit --no-fund
 
       - name: Build manager dashboard
         working-directory: manager-app
