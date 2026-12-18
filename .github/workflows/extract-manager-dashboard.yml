@@ -2,31 +2,41 @@ name: Extract supplied manager dashboard source
 
 on:
   workflow_dispatch:
+    inputs:
+      target_branch:
+        description: "Feature branch containing the ZIP and extraction script"
+        required: true
+        default: "feat/complete-manager-dashboard-swap"
+        type: string
 
 permissions:
   contents: write
 
 concurrency:
-  group: extract-manager-dashboard-{github.ref}
+  group: extract-manager-dashboard-${{ inputs.target_branch }}
   cancel-in-progress: false
 
 jobs:
   extract:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out selected feature branch
+      - name: Check out the dashboard feature branch
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.ref_name }}
+          ref: ${{ inputs.target_branch }}
           fetch-depth: 0
+
+      - name: Verify source archive and extraction script
+        run: |
+          test -s topcuz-pub-dashboard.zip
+          test -s scripts/extract_manager_dashboard.sh
 
       - name: Extract the untouched ZIP source
         run: bash scripts/extract_manager_dashboard.sh
 
-      - name: Commit extracted source to the same feature branch
+      - name: Commit extracted source to the feature branch
         env:
-          GH_TOKEN: ${{ github.token }}
-          TARGET_BRANCH: ${{ github.ref_name }}
+          TARGET_BRANCH: ${{ inputs.target_branch }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

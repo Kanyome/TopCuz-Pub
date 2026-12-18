@@ -1,0 +1,56 @@
+name: Build TopCuz manager dashboard preview
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_branch:
+        description: "Feature branch to build"
+        required: true
+        default: "feat/complete-manager-dashboard-swap"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: manager-dashboard-build-${{ inputs.target_branch }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out dashboard feature branch
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.target_branch }}
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dashboard dependencies
+        working-directory: manager-app
+        run: npm install --no-audit --no-fund
+
+      - name: Build production dashboard assets
+        working-directory: manager-app
+        run: npm run build
+
+      - name: Verify generated dashboard and racing asset
+        run: |
+          test -s manager-app/dist/index.html
+          test -s manager-app/dist/topcuz-chase.webp
+          find manager-app/dist/assets -maxdepth 1 -type f | grep -q .
+
+      - name: Commit built preview assets to feature branch
+        env:
+          TARGET_BRANCH: ${{ inputs.target_branch }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manager-app/dist
+          git commit -m "build: generate manager dashboard preview assets"
+          git push origin "HEAD:$TARGET_BRANCH"
