@@ -1,0 +1,49 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap');
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter', sans-serif;
+  --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --animate-pursuit-left: pursuit-left 5.2s ease-in-out infinite;
+  --animate-pursuit-right: pursuit-right 5.2s ease-in-out infinite;
+  --animate-speed-lines: speed-lines 2.4s linear infinite;
+
+  @keyframes pursuit-left {
+    0%, 100% { transform: translateX(-2%) scale(1.045); }
+    44% { transform: translateX(3.5%) translateY(-1%) scale(1.11); }
+    63% { transform: translateX(1%) scale(1.07); }
+  }
+  @keyframes pursuit-right {
+    0%, 100% { transform: translateX(2%) scale(1.06); }
+    34% { transform: translateX(-1%) scale(1.08); }
+    64% { transform: translateX(-4%) translateY(-1.5%) scale(1.12); }
+  }
+  @keyframes speed-lines {
+    0% { transform: translateX(-27%); opacity: 0; }
+    22%, 67% { opacity: .85; }
+    100% { transform: translateX(27%); opacity: 0; }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  :where(a, button, input, select, textarea, summary, [role='button'], [role='tab']):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
