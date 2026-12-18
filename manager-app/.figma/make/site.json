@@ -1,0 +1,10 @@
+{
+  "description": "Track a moving car through a dynamic chase-style dashboard with real-time visuals that make vehicle activity easy to monitor.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
