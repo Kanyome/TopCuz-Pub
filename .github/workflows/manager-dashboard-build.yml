@@ -1,0 +1,46 @@
+name: Build manager dashboard
+
+on:
+  push:
+    branches: ["feat/**"]
+    paths: ["manager-app/**", ".github/workflows/manager-dashboard-build.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["manager-app/**", ".github/workflows/manager-dashboard-build.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: manager-dashboard-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build React manager application
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install manager application dependencies
+        working-directory: manager-app
+        run: npm install --no-audit --no-fund
+      - name: Build manager application
+        working-directory: manager-app
+        run: npm run build
+      - name: Verify manager build output
+        run: |
+          test -s manager-app/dist/index.html
+          test -d manager-app/dist/assets
+          find manager-app/dist/assets -maxdepth 1 -type f | grep -q .
+      - name: Upload manager build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: topcuz-manager-dashboard-${{ github.sha }}
+          path: manager-app/dist/
+          if-no-files-found: error
+          retention-days: 7
