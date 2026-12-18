@@ -199,3 +199,38 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 @media(prefers-reduced-motion:reduce){
   .racing-track::after{animation:none;left:calc(50% - 18px);transform:none}
 }
+
+
+/* Uploaded Figma Make dashboard visual integration — live manager workflows remain unchanged. */
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap');
+body{font-family:'Inter',ui-sans-serif,system-ui,sans-serif!important;background:radial-gradient(ellipse at 85% 0%,#142d49 0,transparent 42%),linear-gradient(145deg,#080d17,#0b1422 55%,#080d17)!important;color:#f4f6fb!important}
+header{background:linear-gradient(110deg,#080d17f2,#101d2eF2)!important;border-bottom:1px solid #d4af3745!important}
+header h1,.panel-content h2,.racing-hero h2,.metric strong,.chart-card h3,.health-card h3,.insight-panel h3{font-family:'Barlow Condensed','Arial Narrow',sans-serif!important}
+.racing-hero{min-height:210px!important;background:radial-gradient(ellipse at 85% 55%,#17367a,transparent 58%),radial-gradient(ellipse at 15% 60%,#553414,transparent 50%),linear-gradient(#0d1524,#080d17)!important;border-color:#394153!important;border-bottom-color:#d4af37!important}
+.racing-art{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:.78}
+.racing-art-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:transform}
+.racing-art-left{mask-image:linear-gradient(to right,#000 38%,transparent 62%);-webkit-mask-image:linear-gradient(to right,#000 38%,transparent 62%);transform-origin:left center;animation:topcuz-pursuit-left 5.2s ease-in-out infinite}
+.racing-art-right{mask-image:linear-gradient(to left,#000 38%,transparent 62%);-webkit-mask-image:linear-gradient(to left,#000 38%,transparent 62%);transform-origin:right center;animation:topcuz-pursuit-right 5.2s ease-in-out infinite}
+.racing-hero:before{z-index:1;background:radial-gradient(ellipse at center,#040713d6,transparent 68%),linear-gradient(0deg,#070b15cc,transparent 52%)!important}
+.racing-hero-copy{z-index:2!important}
+.racing-track{z-index:3;transform:none!important;background:linear-gradient(0deg,#050a14a8,transparent)!important;border:0!important;opacity:1!important}
+.racing-car{filter:drop-shadow(0 0 9px #ffd16acc)!important}
+.racing-kicker{color:#ffda79!important}
+.racing-hero h2{color:#fff0c7!important;text-shadow:0 4px 16px #000!important}
+.racing-hero p{color:#f4f6fb!important}
+.racing-meta span{border-color:#ffffff35!important;background:#080c16de!important;color:#f4f6fb!important}
+.card,.overview-panel,.chart-card,.health-card,.insight-panel,.command-tasks{background:linear-gradient(145deg,#101d2e,#0b1422)!important;border-color:#27364b!important;color:#f4f6fb!important}
+.metric small,.subtle,.muted{color:#aebbd0!important}
+.metric strong{color:#ffda79!important}
+.sidebar{background:linear-gradient(180deg,#0b111d,#080d17)!important;border-color:#27364b!important}
+.sidebar button{color:#cbd5e1!important}
+.sidebar button.active{background:linear-gradient(110deg,#ffdd85,#edaf38)!important;color:#211405!important;border-color:#ffda79!important}
+.panel-content h2,.overview-panel h3,.chart-card h3,.health-card h3,.insight-panel h3{color:#ffda79!important}
+th{background:#111e2e!important;color:#dbe6f3!important;border-color:#27364b!important}
+td{color:#e8edf5!important;border-color:#202c3e!important}
+tr:hover td{background:#ffffff08!important}
+input,select,textarea{background:#151f30!important;color:#f4f6fb!important;border-color:#37445b!important}
+@keyframes topcuz-pursuit-left{0%,100%{transform:translateX(-2%) scale(1.045)}44%{transform:translateX(3.5%) translateY(-1%) scale(1.11)}63%{transform:translateX(1%) scale(1.07)}}
+@keyframes topcuz-pursuit-right{0%,100%{transform:translateX(2%) scale(1.06)}34%{transform:translateX(-1%) scale(1.08)}64%{transform:translateX(-4%) translateY(-1.5%) scale(1.12)}}
+@media(prefers-reduced-motion:reduce){.racing-art-image{animation:none!important;transform:none!important}}
+@media(max-width:650px){.racing-hero{min-height:236px!important}.racing-art{opacity:.62}.racing-hero h2{font-size:clamp(27px,8vw,42px)!important}}
