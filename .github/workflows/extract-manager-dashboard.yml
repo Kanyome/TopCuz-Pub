@@ -1,0 +1,35 @@
+name: Extract supplied manager dashboard source
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: extract-manager-dashboard-{github.ref}
+  cancel-in-progress: false
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out selected feature branch
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Extract the untouched ZIP source
+        run: bash scripts/extract_manager_dashboard.sh
+
+      - name: Commit extracted source to the same feature branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_BRANCH: ${{ github.ref_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manager-app
+          git commit -m "chore: extract supplied manager dashboard source"
+          git push origin "HEAD:$TARGET_BRANCH"
