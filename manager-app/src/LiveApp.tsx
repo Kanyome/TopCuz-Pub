@@ -100,8 +100,8 @@ function App() {
    .race-motion .race-car-secondary{animation:race-pass-two 9.5s linear -3s infinite}
    .race-motion .track-line,.race-motion .race-speed{animation-play-state:running}
    .race-scene:not(.race-motion) .race-car,.race-scene:not(.race-motion) .track-line,.race-scene:not(.race-motion) .race-speed{animation-play-state:paused}
-   @keyframes race-pass-one{0%{transform:translateX(0) translateY(0) scale(.88)}45%{transform:translateX(115%) translateY(-5px) scale(1.02)}100%{transform:translateX(245%) translateY(0) scale(.9)}}
-   @keyframes race-pass-two{0%{transform:translateX(0) translateY(0) scale(.78)}50%{transform:translateX(145%) translateY(-8px) scale(.92)}100%{transform:translateX(290%) translateY(0) scale(.8)}}
+   @keyframes race-pass-one{0%{transform:translateX(0) translateY(0) scale(.88)}45%{transform:translateX(175%) translateY(-5px) scale(1.02)}100%{transform:translateX(350%) translateY(0) scale(.9)}}
+   @keyframes race-pass-two{0%{transform:translateX(0) translateY(0) scale(.78)}50%{transform:translateX(215%) translateY(-8px) scale(.92)}100%{transform:translateX(430%) translateY(0) scale(.8)}}
    @keyframes track-dash{from{transform:translateX(0) skewX(-28deg)}to{transform:translateX(160%) skewX(-28deg)}}
    @keyframes speed-pass{0%{transform:translateX(0) rotate(-8deg);opacity:0}20%{opacity:.9}100%{transform:translateX(340%) rotate(-8deg);opacity:0}}
    .app-shell{position:relative;isolation:isolate;overflow:hidden;background:#080b18;min-height:100vh;transition:background .35s,color .35s}
